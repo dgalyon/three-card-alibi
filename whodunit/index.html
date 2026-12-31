@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>The Wrong Man's Alibi</title>
+<meta name="claude:search" content="A playable noir hidden-role deduction card game against two to four bots. Draw film-inspired cards, roll and bluff to build an alibi, collect clues to the Culprit's hat, hand and smoking, uncover your own role, fill in a detective's notebook that color-codes sure and unsure leads, then make a statement and vote on who did it. Flat red-orange, black and paper cut-out shapes in a mid-century film title style. A social deduction suspense game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Londrina+Solid:wght@400;900&family=Work+Sans:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light;--red:#e5431c;--ink:#15110f;--paper:#f6eddb;--gold:#f3ad1f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--red);color:var(--ink);font:16px/1.45 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.cut{font-family:"Londrina Solid",Impact,sans-serif;font-weight:900;line-height:1.02;margin:0}
+p{margin:0}svg{display:block}[hidden]{display:none!important}
+.wrap{max-width:860px;margin:auto;padding:0 16px}
+button{font:900 21px/1.1 "Londrina Solid",Impact,sans-serif;color:var(--paper);background:var(--ink);border:0;min-height:52px;padding:12px 22px;cursor:pointer;clip-path:polygon(1% 8%,99% 0,100% 90%,2% 100%)}
+button.gold{background:var(--gold);color:var(--ink)}
+button:focus-visible{outline:3px solid currentColor;outline-offset:-8px}
+button:disabled{opacity:.45;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#hero{position:relative}#hero svg{width:100%;height:auto;max-height:52vh}
+#hero h1{font-size:clamp(42px,11vw,76px);margin-top:14px}
+#hero p{font-size:17px;max-width:34em;margin:8px 0 0}
+</style>
+<header id="hero"><svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMax slice" role="img" aria-label="A man running from a searchlight between crooked black buildings">
+<path fill="#f3ad1f" d="M800 0 800 150 120 400 0 400 0 330Z"/>
+<path fill="#15110f" d="M0 0 118 0 96 212 141 220 128 400 0 400Z"/><path fill="#15110f" d="M612 0 800 0 800 400 668 400 690 246 634 238Z"/>
+<path fill="#f6eddb" d="M30 60 58 56 55 96 28 98ZM70 140 94 137 92 176 68 178ZM706 70 736 74 731 118 704 112ZM742 180 770 176 772 222 744 220Z"/>
+<path fill="#e5431c" d="M714 270 742 274 739 316 711 312Z"/>
+<path fill="#b92f10" d="M395 352 610 400 230 400Z"/>
+<g fill="#15110f"><path d="M352 92 372 58 424 66 430 96 462 104 460 114 334 102 335 92Z"/><path d="M362 106 420 110 412 146 384 152 366 136Z"/><path d="M356 154 424 150 446 244 404 262 344 246Z"/><path d="M420 156 478 196 530 172 538 188 480 222 414 190Z"/><path d="M360 158 300 196 262 246 278 256 318 214 372 192Z"/><path d="M398 246 446 238 494 288 474 356 512 366 508 378 446 372 460 300Z"/><path d="M346 238 402 252 350 318 262 322 250 352 236 346 246 302 326 294Z"/></g>
+<path fill="#f6eddb" d="M384 156 402 156 396 198Z"/></svg>
+<div class="wrap"><h1>The Wrong Man's Alibi</h1><p>You've been accused. Find a place, a witness and a piece of evidence before the police find you. Follow the clues to the Culprit, and hope they don't lead to you.</p></div></header>
+
+<style>
+#setup{padding-block:22px 40px}
+#brief{font-size:17px;font-weight:600;margin-top:12px}#setup h2{font-size:28px;margin:24px 0 10px}
+.crime{background:var(--ink);color:var(--paper);padding:16px 22px;clip-path:polygon(0 6%,100% 0,98% 96%,1% 100%);font-size:27px}
+.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}#about{background:var(--paper);margin-top:12px;padding:14px 18px;min-height:104px;clip-path:polygon(1% 0,99% 4%,100% 97%,0 100%)}
+.who{font:inherit;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;text-align:left;background:var(--paper);color:var(--ink);padding:0 0 12px;clip-path:polygon(0 1%,98% 0,100% 98%,2% 100%)}
+.who svg{width:100%;height:auto;background:var(--c1)}
+.who h3{font-size:18px;padding:9px 6px 0;text-align:center}
+.who[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.row{display:flex;gap:10px}.row button{flex:1;background:var(--paper);color:var(--ink)}.row button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+#go{width:100%;margin-top:22px;font-size:27px;min-height:64px}
+details{margin-top:22px;border-top:3px solid var(--ink);padding-top:6px}summary{font-weight:700;min-height:44px;display:flex;align-items:center;cursor:pointer}
+details li{margin:6px 0}details ul{padding-left:20px;margin:4px 0}
+</style>
+<main id="setup" class="wrap"><div class="crime cut" id="crime"></div>
+<p id="brief"></p><h2>Who are you?</h2><div class="pick" id="pick"></div><p id="about" aria-live="polite"></p>
+<h2>Rival suspects</h2><div class="row" id="bots"></div>
+<button class="gold" id="go">Go on the run</button><p id="stats" style="margin-top:14px;font-weight:600"></p>
+<details><summary>How to play</summary><ul>
+<li><b>Goal:</b> win with your side. The honest side wins if the vote convicts the Culprit. Anything else is a win for the crooked side.</li>
+<li><b>Nobody knows their role at first.</b> You uncover it with your own cards.</li>
+<li><b>New card type:</b> roll 3 or more to keep it. Shifty films need 5 or more. Rivals can't see your roll.</li>
+<li><b>Each card you win lets you learn one thing:</b> about the crime, or about yourself. Places show if the Culprit smokes, Witnesses if they wear a hat, Evidence which hand they use. Everyone sees what you asked, but not the answer. You can keep it quiet, tell the table, or lie.</li>
+<li><b>Catching lies:</b> the notebook logs every question and what each rival said. A reliable film's clue is always true, so if two of them disagree, someone made it up. If you're stuck, tap Check this story. <b>Lie</b> means it can't be true, and <b>Suspicious</b> means it might not be.</li>
+<li><b>Notebook:</b> gold leads are yours, blue ones came from someone else. Solid means sure, striped means unsure. Switch any lead to sure, unsure or false, and the grid updates. You can also add things you heard out loud.</li>
+<li><b>Shifty films can lie.</b> One in three of their clues is false.</li>
+<li><b>Failed roll:</b> admit it and gain 1 Suspicion, or bluff. A bluffed card counts for your alibi, but teaches you nothing.</li>
+<li><b>Call a bluff:</b> a caught liar loses the card and gains 2 Suspicion. If the claim was true, the challenger gains 1.</li>
+<li><b>A type you already have:</b> lose 1 Suspicion, dig deeper for another clue, or frame a rival for 1.</li>
+<li><b>Flashback:</b> remember one fact about yourself for free.</li>
+<li><b>Twist:</b> adds 1 Suspicion, or 2 if you're Framed. When it's full, you're arrested and stop drawing, but you still vote.</li>
+<li><b>The chase ends</b> when someone has a Place, a Witness and Evidence. The last piece is rolled in the open, and their vote counts as one and a half.</li>
+<li><b>The interrogation:</b> everyone learns their role, makes a statement, true or not, and shares one clue. Then everyone names a Culprit. A tie goes to the higher Suspicion.</li></ul></details>
+<details open><summary>The five roles</summary><ul>
+<li><b>The Wrong Man</b> (honest, no badge): once, reroll a hidden roll that failed.</li>
+<li><b>The Clean Cop</b> (honest, badge): once, secretly check if a suspect is honest or crooked.</li>
+<li><b>The Culprit</b> (crooked, no badge): once, secretly make a rival's next hidden roll fail.</li>
+<li><b>The Dirty Cop</b> (crooked, badge): once, send an unsigned file that adds 2 Suspicion.</li>
+<li><b>The Moll</b> (crooked, no badge): she looks just like the Culprit and has the same power, but before the statements she can secretly switch sides.</li>
+<li>You can use your power once you know both facts about yourself. The Moll plays only with four rivals. With two rivals, the Culprit and two unknown others are in play.</li></ul></details>
+<details><summary>Secret odds on conscience cards</summary><ul><li>If you don't know which side you're on yet, you need 3 or more.</li>
+<li><b>Locked Drawer:</b> opening it works on 2+ if honest, 5+ if crooked. It removes 1 Suspicion or adds 1.</li>
+<li><b>Lineup:</b> stepping forward works on 2+ if honest, 4+ if crooked. Failing adds 2. Refusing always adds 1.</li>
+<li><b>Anonymous Tip:</b> a detailed tip works on 5+ if honest, 2+ if crooked. It gives a rival 2, or you 1. A vague tip always gives a rival 1.</li>
+<li><b>Old Friend:</b> letting them talk works on 2+ if honest, 4+ if crooked. It removes 2 or adds 1. Silencing them works on 5+ if honest, 2+ if crooked. It removes 1 or adds 1.</li></ul></details></main>
+
+<style>
+#play{padding-block:12px 0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600;font-size:14px}
+.top button{font-size:16px;min-height:44px;padding:8px 14px;flex:none}
+#seats{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:7px;margin:8px 0 12px}
+.seat{background:var(--paper);clip-path:polygon(0 0,100% 2%,98% 100%,2% 98%);padding-bottom:10px;text-align:center}
+.seat svg{width:100%;height:56px;background:var(--c1)}.seat.on{background:var(--ink);color:var(--paper)}.seat.out{opacity:.55}
+.seat b{display:block;font:400 15px/1.05 "Londrina Solid","Arial Narrow",sans-serif;padding:6px 2px 4px;min-height:40px}
+.pips{display:flex;gap:3px;justify-content:center;padding:0 8px}.pips i{flex:1;max-width:14px;height:14px;background:#d0c3a6;clip-path:polygon(0 10%,100% 0,90% 100%,8% 92%)}.pips i.f{background:var(--red)}
+.got{display:flex;gap:4px;justify-content:center;margin-top:6px}.got span{width:22px;height:22px;font:900 15px/22px "Londrina Solid",sans-serif;background:#d0c3a6;color:#6b604c}
+#stage{position:relative;background:var(--ink);clip-path:polygon(0 3%,100% 0,98% 98%,1% 100%);min-height:226px;display:grid;place-items:center;padding:12px;overflow:hidden}
+#stage::before{content:"";position:absolute;inset:0;background:#2b2320;clip-path:polygon(38% 0,62% 0,100% 100%,0 100%)}
+.card{position:relative;width:140px;background:var(--paper);clip-path:polygon(1% 0,100% 2%,98% 100%,0 98%);animation:deal .35s cubic-bezier(.2,.9,.3,1.1)}
+.card svg{width:100%;height:auto}.card div{padding:7px 10px 11px}.card h3{font-size:19px}.card p{font-size:13px;line-height:1.3;margin-top:4px}.talk{height:130px;background:var(--c1)}.con{width:236px}.con svg{height:84px;background:#fff}.tag{display:inline-block;padding:2px 7px;margin-bottom:3px}
+.pair{display:flex;gap:10px;justify-content:center}.pair .card{width:min(46%,146px)}
+.card.back{background:var(--red);height:192px;display:grid;place-items:center}.card.back svg{width:100px}
+@keyframes deal{from{transform:translate(70vw,-30px) rotate(24deg)}}
+#die{position:absolute;right:5%;bottom:9%;width:70px;height:70px;background:var(--gold);clip-path:polygon(4% 0,100% 6%,95% 100%,0 94%);display:grid;grid:repeat(3,1fr)/repeat(3,1fr);padding:11px}
+#die i{width:12px;height:12px;border-radius:50%;background:var(--ink);place-self:center}#die.r{animation:roll .16s linear infinite}
+@keyframes roll{50%{transform:rotate(14deg) translateY(-9px)}}
+#log{background:var(--paper);padding:9px 16px;min-height:76px;font-size:15px;line-height:1.35;clip-path:polygon(1% 0,99% 4%,100% 97%,0 100%);font-weight:600}
+#dock{position:sticky;bottom:0;background:var(--red);z-index:2;padding-top:10px}#act{display:flex;gap:8px;padding:8px 0 10px;min-height:72px}#act{flex-wrap:wrap}#act button{flex:1 1 40%;font-size:21px;min-height:54px;padding:8px 10px}
+#slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-bottom:12px}
+.slot{min-height:78px;border:3px dashed var(--ink);padding:6px 7px;font-size:13px;line-height:1.2;overflow-wrap:break-word}
+.slot b{display:block;font:900 17px/1.1 "Londrina Solid",Impact,sans-serif;margin-bottom:3px}.slot.f{border-style:solid}.slot.f b{display:flex;align-items:center;gap:5px}.slot svg{width:22px;height:22px;flex:none}
+.seat{position:relative}.seat em{position:absolute;top:3px;left:0;background:var(--paper);color:var(--ink);font:600 13px/1.3 "Work Sans",sans-serif;padding:0 5px}
+#seats.five .seat b{font-size:13px;padding-inline:0}#seats.five{gap:5px}#seats.five .got span{width:auto;flex:1}#seats.five .got{gap:2px;padding:0 5px}#seats.five .pips{gap:2px;padding:0 5px}#seats.five em{font-size:13px;padding:0 2px}
+#leave{position:fixed;inset:0;z-index:6;background:#15110fcc;display:grid;place-items:center;padding:16px}#leave>div{background:var(--paper);max-width:420px;padding:24px 22px;clip-path:polygon(0 1%,99% 0,100% 98%,1% 100%)}#leave h2{font-size:30px}#leave p{margin:8px 0 16px}#leave button{width:100%;margin-top:8px}
+#book{position:fixed;inset:0;z-index:5;overflow-y:auto;overscroll-behavior:contain;background:var(--red)}#book .bar{position:sticky;top:0;z-index:1;background:var(--red);padding:10px 0}#book .bar button{width:100%}
+.nb{background:var(--paper);padding:16px 14px 20px;margin:0 0 16px;clip-path:polygon(0 .4%,99% 0,100% 99.6%,1% 100%)}.nb h2{font-size:27px}.nb h3{font-size:21px;margin:20px 0 4px}.nb p,.nb li{font-size:15px}.nb ul{margin:6px 0 0;padding-left:18px}
+.nb table{width:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed;font-size:14px;margin:10px -3px 0}.nb th,.nb td{text-align:center;padding:4px 2px}.nb th:first-child{width:38%;text-align:left}.nb tbody tr>*{border-top:2px solid var(--ink)}.nb tbody td{height:52px;font-weight:600}
+.nb .mine{--h:var(--gold)}.nb .heard{--h:#8cc3ec}.nb .sure{background:var(--h);outline:2px solid var(--ink);outline-offset:-2px}.nb .maybe{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--h) 60%,var(--paper)) 0 5px,var(--paper) 5px 11px);outline:2px dashed var(--ink);outline-offset:-2px}.nb th small.mine,.nb th small.heard,.nb th small.clash{padding:4px 5px;margin-bottom:4px;font-weight:600}.nb .clash{background:var(--ink);color:var(--paper)}.nb .miss{text-decoration:line-through;color:#75695a}
+.nb .out th button{text-decoration:line-through;color:#75695a}.nb tr.sus1 th{background:var(--red)}
+.nb button{font:600 15px/1.2 "Work Sans",sans-serif;background:none;color:inherit;clip-path:none;padding:4px 6px;min-height:44px}.nb button:focus-visible,.nb select:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
+.nb th button{width:100%;text-align:left;padding:4px 3px}.nb th small{display:block;font:400 13px/1.2 "Work Sans",sans-serif;padding:0 3px 3px}.nb select{font:16px "Work Sans",sans-serif;width:100%;min-height:44px;background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:0;padding:4px}.nb th select{padding:2px 0}
+.lead{border-top:2px solid var(--ink);padding:10px 0 12px;margin-top:10px}.lead mark{color:inherit;padding:3px 8px;display:inline-block;font-weight:600}.lead div{display:flex;gap:6px;margin-top:8px}.lead button{flex:1;border:2px solid var(--ink)}.lead button[aria-pressed=true],.nb .add{background:var(--ink);color:var(--paper)}.lead.off mark{background:none;text-decoration:line-through;outline:0;color:#75695a}
+.key{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.key span{font-size:13px;font-weight:600;padding:4px 8px}.nb .add{width:100%;margin-top:8px}.nb label{display:block;font-size:14px;font-weight:600;margin-top:8px}
+.file{border-top:2px solid var(--ink);padding:10px 0 12px;margin-top:10px}.file h4{font:900 19px/1.1 "Londrina Solid",Impact,sans-serif;margin:0 0 8px}.asks{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:5px}.asks span{border:2px dashed #a89c86;padding:5px 6px;font-size:13px;line-height:1.2;color:#6b604c}.asks b{display:block}.asks .on{border:2px solid var(--ink);background:#8cc3ec;color:var(--ink)}
+.hole{margin-top:8px;padding:7px 10px;border:2px solid var(--ink);font-size:15px}.hole.lie{background:var(--ink);color:var(--paper)}
+.top>div{display:flex;gap:6px;flex:none}
+#story{padding:4px 0 30px}#story h2{font-size:25px}#story p{margin-top:5px}
+</style>
+<main id="play" class="wrap" hidden><div class="top"><button id="quit">New case</button><div><button id="open-book" class="gold">Notebook</button><button id="fast" aria-pressed="false">Fast: on</button></div></div>
+<div id="seats"></div><div id="stage"></div><div id="dock"><p id="log" aria-live="polite"></p><div id="act"></div><div id="slots" aria-label="Your alibi"></div></div><section id="story"></section></main>
+
+<style>
+#end{padding-block:24px 40px}#end>h2{font-size:clamp(40px,10vw,66px)}#end>p{margin:6px 0 18px;font-size:17px}
+.sus{display:grid;grid-template-columns:104px minmax(0,1fr);background:var(--paper);margin-bottom:14px;clip-path:polygon(0 1%,100% 0,99% 98%,1% 100%)}
+.sus>svg{width:104px;height:100%;min-height:150px;background:var(--c1)}.sus.g>svg{background:var(--ink)}
+.sus.g .fig{fill:var(--c1)}
+.sus>div{padding:14px 18px 18px 14px}.sus h3{font-size:25px}.sus p{font-size:15px;margin-top:5px}.sus .row{margin-top:12px}.sus .row button{background:#d9ceb6;font-size:19px;padding:10px 8px}.sus .row button[aria-pressed=true]{background:var(--ink)}
+.rec{margin:3px 0 0;padding-left:18px;font-size:15px}#end h3+.x{margin:0}.votes{list-style:none;margin:8px 0 0;padding:0;font-size:15px}.votes li{padding:3px 0}.ok{background:#93c47d;padding:1px 7px}.no{background:var(--ink);color:var(--paper);padding:1px 7px}.sus .score{border-top:2px dashed var(--ink);margin-top:8px;padding-top:8px;font-weight:600}
+#end>button{width:100%;font-size:25px;min-height:62px}
+</style>
+<main id="end" class="wrap" hidden></main>
+<div id="leave" role="dialog" aria-modal="true" aria-labelledby="leave-t" hidden><div><h2 id="leave-t">Leave this case?</h2><p>It won't count as a win or a loss. You'll go back to the start to pick a character and rivals.</p><button class="gold" id="leave-yes">Start a new case</button><button id="leave-no">Keep playing</button></div></div>
+<div id="book" role="dialog" aria-modal="true" aria-label="Notebook" hidden><div class="wrap"><div class="bar"><button id="shut">Back to the game</button></div><div data-nb></div></div></div>
+
+<script id="engine">
+// Pure rules: no page access here, so tests can load this block alone.
+const FILMS=[
+// name, group, art, [place, phrase], [witness], [evidence, phrase], [twist, framed?]
+['The 39 Steps','std','stairs',['Scottish moors','on the Scottish moors'],['Pamela'],['Bullet-stopping hymnbook','the hymnbook that stopped the bullet'],['A spy is stabbed in your flat',1]],
+['Young and Innocent','std','drum',['The Grand Hotel','at the Grand Hotel'],["The constable's daughter"],['Stolen raincoat','the stolen raincoat'],['Its belt is missing']],
+['Saboteur','std','torch',['Statue of Liberty','at the Statue of Liberty'],['The blind man in the cabin'],["Fry's envelope","Fry's envelope"],['The extinguisher held gasoline']],
+['I Confess','std','church',['Quebec church','in a church in Quebec'],['Ruth'],['Bloodstained cassock','the bloodstained cassock'],["You're sworn to silence"]],
+['Dial M for Murder','std','key',['The London flat','in the London flat'],['Mark, the crime writer'],['Hidden latchkey','the hidden latchkey'],['A stolen love letter']],
+['To Catch a Thief','std','cat',['Riviera rooftops','on the Riviera rooftops'],['Frances'],['List of insured jewels','the list of insured jewels'],['A copycat strikes']],
+['The Wrong Man','std','hat',['The Stork Club','at the Stork Club'],['A vacation card player'],['Your swollen jaw','a swollen jaw the robber never had'],['You misspell the same word as the robber']],
+['North by Northwest','std','plane',['Mount Rushmore','at Mount Rushmore'],['Eve Kendall'],['Microfilm in a statuette','the microfilm in the statuette'],['Photographed holding the knife',1]],
+['Frenzy','std','tie',['Covent Garden','at Covent Garden'],['Babs'],['Potato dust','a trail of potato dust'],['Her clothes are in your bag',1]],
+['Strangers on a Train','shifty','rails',['The amusement park','at the amusement park'],['The tipsy professor'],['Engraved lighter','the engraved lighter'],['He wants his murder in return']],
+['Les Diaboliques','shifty','pool',['The school pool','by the school pool'],['Nicole'],['The dry-cleaned suit','the dry-cleaned suit'],["The pool is drained, and there's no body"]],
+['Charade','shifty','stamp',['Paris stamp market','at the Paris stamp market'],['The man with too many names'],['Rare stamps','the rare stamps'],['Three crooks want their money']],
+['Spellbound','flash','lines',['Ski slope'],['Dr. Petersen'],['The dream'],['Dark lines on white']]];
+const TYPES=['Place','Witness','Evidence','Twist','Conscience'];
+const CH={
+lonely:['The Lonely Man',"Arrested at 6 Suspicion, not 5.",'Witness rolls need 1 higher.'],
+business:['The Businessman','Once per game, ignore a Twist.','Starts at 1 Suspicion. Framed cards add 3.'],
+charmer:['The Charmer','Shifty cards need only 3 or more.','Starts at 1 Suspicion.'],
+thief:['The Retired Thief','Repeat card types remove 2 Suspicion.','Starts at 1 Suspicion.'],
+amnesia:['The Amnesiac','Flashbacks also remove 2 Suspicion.','Evidence rolls need 1 higher.'],
+schemer:['The Schemer','Once per game, reroll a failed roll.','Starts at 1 Suspicion. A failed Shifty card adds 2.']};
+// Hidden roles. A player's truth is an index here; 0-1 are honest, 2-4 start crooked. Five players use all five, four leave out the Moll, three have the Culprit and two unknown others (never the Moll).
+const TRUTH=[
+[0,'The Wrong Man','Once, you can reroll a hidden roll that failed.',0],
+[0,'The Clean Cop','Once, you can check whether a suspect is honest or crooked.',1],
+[1,'The Culprit','Once, you can sabotage a rival. Their next hidden roll fails.',0],
+[1,'The Dirty Cop','Once, you can send an unsigned file on a suspect. It adds 2 Suspicion on their next turn.',1],
+[1,'The Moll','Once, you can sabotage a rival. Before the vote, you can secretly switch sides.',0]]; // last: carries a badge
+// Each clue type describes one trait of the Culprit: Place = smoking, Witness = hat, Evidence = hand.
+const TRAIT=[["doesn't smoke",'smokes'],['has no hat','wears a hat'],['is right-handed','is left-handed']];
+const ASKS=['smoking','hat','hand'];
+const TR={lonely:[1,1,1],thief:[0,1,0],business:[1,0,0],charmer:[1,0,1],amnesia:[0,0,1],schemer:[0,0,0]};
+// The case: a title, the opening, and what the Culprit did first
+const CASES=[
+['The Body in Room 9','A guest is found dead at the Hotel Meridian. The door was locked from the inside, and the radio was still playing.','slipped into Room 9 while the radio played'],
+['The Midnight Emeralds','The Contessa takes off her emeralds at midnight. By ten past, the case is empty and the balcony door is swinging.','crossed the balcony at midnight and emptied the case'],
+['The Vanishing Page','A page of secret plans leaves the ministry in a briefcase. The briefcase arrives. The page does not.','switched the briefcases on the night train'],
+['The Violet Letters','Three letters in violet ink, each asking for more. The fourth one came with a photograph.','wrote the letters in violet ink and mailed the photograph'],
+['The Empty Compartment','A young woman boards the sleeper at Vienna. By morning her compartment is empty, and nobody will admit they saw her.','led her off the train at an unlit station'],
+['The Dam at Hollow Creek','At 4:15 the lights go out across the valley. Someone cut the right wire, and knew exactly which one it was.','walked into the control room at 4:15 and cut the wire']];
+// What you find at the scene for each trait and value
+const SCENE=[[['A clean ashtray, never touched.','Fresh air. Not a trace of smoke.'],['Cigarette ash on the windowsill, still warm.','A burnt match, and a cigarette put out in a hurry.']],
+[['The witness saw wet hair shining in the rain.','The witness remembers a bare head under the streetlamp.'],['The witness saw only a brim pulled low.','The witness remembers a hat, and a shadow where the face should be.']],
+[['The knot was tied by a right hand.','The ink is perfectly clean, as a right hand leaves it.'],['The knot was tied by a left hand.','The ink is smudged from left to right, by a left hand.']]];
+const LIAR=1/3; // how often a clue from a shifty film is false
+const CRIMES=['murder','stealing the jewels','espionage','blackmail','kidnapping','sabotage'];
+const rnd=n=>Math.floor(Math.random()*n),d6=()=>1+rnd(6);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const deckNew=()=>shuffle(Array.from({length:60},(_,i)=>i)); // 52 film cards and 8 conscience cards
+// Conscience cards: hidden rolls whose odds depend on guilt.
+// b = bold choice, s = safe choice: [honest needs, crooked needs, Suspicion if it works, if it fails]; a plain number is a sure result.
+// rival = Suspicion a named rival gains. bots = how often an honest / crooked bot picks the bold choice.
+const CON=[
+{id:'drawer',name:'The Locked Drawer',b:[2,5,-1,1],s:0,bold:'Open it',safe:'Walk away',did:['opened the locked drawer','walked away from the locked drawer'],bots:[.9,.35]},
+{id:'lineup',name:'The Lineup',b:[2,4,0,2],s:1,bold:'Step forward',safe:'Refuse',did:['stepped forward in the lineup','refused the lineup'],bots:[.9,.45]},
+{id:'tip',name:'The Anonymous Tip',b:[5,2,0,1],s:0,rival:[2,1],bold:'Give details',safe:'Keep it vague',did:['phoned in a detailed tip','phoned in a vague tip'],bots:[.12,.75]},
+{id:'friend',name:'The Old Friend',b:[2,4,-2,1],s:[5,2,-1,1],bold:'Let them talk',safe:'Silence them',did:['let an old friend talk','silenced an old friend'],bots:[.85,.4]}];
+const cardOf=n=>{if(n>51){const k=CON[n&3];return{n,t:4,group:'con',film:'Your conscience',art:k.id,text:k.name,con:k}}const f=FILMS[n>>2],t=n&3;return{n,t,film:f[0],group:f[1],art:f[2],text:f[3+t][0],phrase:f[3+t][1],framed:t===3&&!!f[6][1]}};
+const player=(ch,bot,truth)=>({ch,bot,truth,S:['business','charmer','thief','schemer'].includes(ch)?1:0,limit:ch==='lonely'?6:5,have:[null,null,null],tok:1,out:false,free:false,knows:null,badge:false,inv:[],told:false,flip:false,rec:[],lean:0,used:false,seen:null,jinx:false,file:false,claim:null});
+const kind=(p,c)=>c.t===4?'con':c.t===3?'twist':c.group==='flash'?'flash':p.have[c.t]!==null?'dupe':'test';
+const need=(p,c)=>(c.group==='shifty'&&p.ch!=='charmer'?5:3)+((p.ch==='lonely'&&c.t===1)||(p.ch==='amnesia'&&c.t===2)?1:0);
+const twistCost=(p,c)=>c.framed?(p.ch==='business'?3:2):1;
+const failCost=(p,c)=>p.ch==='schemer'&&c.group==='shifty'?2:1;
+const dupeGain=p=>p.ch==='thief'?2:1;
+const add=(p,n)=>{p.S=Math.max(0,Math.min(p.limit,p.S+n));if(p.S>=p.limit)p.out=true};
+const keep=(p,c)=>{p.have[c.t]=c.n;if(p.have.every(x=>x!==null))p.free=true};
+const hidden=p=>{if(p.jinx){p.jinx=false;return 1}return d6()}; // a hidden roll, which the Culprit may have sabotaged
+const sure=p=>p.knows!==null&&p.badge; // knows both facts about themselves
+const has=(p,role)=>sure(p)&&!p.used&&(p.truth===role||(role===2&&p.truth===4)); // the Moll shares the Culprit's power, so using it proves nothing
+const check=(G,p,j)=>{p.used=true;p.seen={j,side:+guilty(G.ps[j])}};
+const note=(p,t)=>p.rec.push({t,k:p.knows!==null});
+const remember=p=>p.knows=TRUTH[p.truth][0];
+// A won card or a closer look lets you learn one thing: about the crime, or about yourself.
+const culprit=G=>G.ps.find(p=>p.truth===2);
+const ask=(p,q,c)=>(p.asked=p.asked||[]).push({q,film:c?.film,shifty:c?.group==='shifty'}); // public: q is 0-2 for the crime, 'badge' or 'money' for themselves
+const clue=(G,p,c,real)=>{let v=null;if(real){v=TR[culprit(G).ch][c.t];if(c.group==='shifty'&&Math.random()<LIAR)v=1-v}const x={t:c.t,shifty:c.group==='shifty',film:c.film,v,talk:null,knew:p.knows,sc:rnd(2)};p.inv.push(x);ask(p,c.t,c);return x};
+const facts=p=>[...(p.badge?[]:['badge']),...(p.knows===null?['money']:[])];
+const learnSelf=(p,f,c)=>{ask(p,f,c);if(f==='badge')p.badge=true;else remember(p)};
+// Bots sometimes say the answer out loud. Until they know they're crooked, they have no reason to lie.
+const TALK=.3;
+const botTalk=(p,x)=>{if(Math.random()>(x.v===null?.25:TALK))return;const lies=p.knows===1&&p.badge;if(!lies){x.talk=x.v??rnd(2);return}
+ const base=p.truth===2?TR[p.ch][x.t]:x.v??rnd(2);x.talk=Math.random()<TRUST[p.truth]?base:1-base;x.sly=true};
+const botLook=p=>{const f=facts(p);return f.length&&Math.random()<.35?(f.includes('money')&&Math.random()<.7?'money':f[0]):'crime'};
+const conNeed=(p,o)=>p.knows===null?3:o[p.knows];
+const PR=n=>(7-n)/6;
+// How a choice and its result look to the jury: log odds of guilt, only once the suspect remembers
+const look=(p,k,bold,ok)=>{if(p.knows===null)return;const[i,g]=k.bots,o=bold?k.b:k.s;let l=Math.log(bold?g/i:(1-g)/(1-i));if(Array.isArray(o))l+=Math.log(ok?PR(o[1])/PR(o[0]):(1-PR(o[1]))/(1-PR(o[0])));p.lean+=l};
+// Resolves a conscience card. Returns the roll, whether it worked, and the Suspicion for you and the named rival.
+const conscience=(p,k,bold)=>{const o=bold?k.b:k.s;let ok=true,roll=0,self=o;if(Array.isArray(o)){roll=hidden(p);ok=roll>=conNeed(p,o);if(!ok&&has(p,0)&&p.bot){p.used=true;roll=d6();ok=roll>=conNeed(p,o)}self=ok?o[2]:o[3]}
+ look(p,k,bold,ok);return{roll,ok,self,rival:k.rival&&ok?k.rival[bold?0:1]:0}};
+const botBold=(p,k)=>{const[i,g]=k.bots;if(typeof k.s==='number'&&k.s>0&&p.S+k.s>=p.limit)return true;return Math.random()<(p.knows===null?(i+g)/2:p.knows?g:i)};
+// Bots use their secret powers at the start of a turn. The culprit never knows who the dirty cop is.
+const others=(G,p)=>G.ps.map((_,j)=>j).filter(j=>G.ps[j]!==p);
+const by=(a,f)=>a.reduce((x,y)=>f(y)>f(x)?y:x);
+const botPower=(G,p)=>{const live=others(G,p).filter(j=>!G.ps[j].out);
+ if(has(p,1))check(G,p,by(others(G,p),j=>G.ps[j].lean+Math.random()));
+ else if(live.length&&has(p,2)&&Math.random()<.6){p.used=true;G.ps[by(live,j=>held(G.ps[j])*2+Math.random())].jinx=true}
+ else if(live.length&&has(p,3)&&Math.random()<.6){p.used=true;G.ps[by(live,j=>held(G.ps[j])*2-G.ps[j].lean+Math.random())].file=true}};
+// Statements before the vote: a role (0 Wrong Man, 1 Clean Cop, 2 the Moll), a check result {j,side} or null, and one crime clue {k: which one, v} or null.
+const CLAIM5=[[.95,.05,.01],[.03,.96,.01],[.45,.3,.25],[.3,.6,.1],[.4,.1,.5]],CLAIM4=[[.96,.04],[.04,.96],[.65,.35],[.3,.7]];
+const claims=G=>G.ps.length>4?CLAIM5:CLAIM4;
+const TRUST=[1,1,.35,.35,.6]; // how often each role's stated clues match what they found (for the Culprit: match their own trait)
+const botClaim=(G,p)=>{const w=claims(G)[p.truth];let x=Math.random(),as=0;if(p.truth<2)as=p.truth;else while(as<w.length-1&&(x-=w[as])>0)as++;
+ const all=p.inv.map((c,k)=>({k,v:c.v,s:c.shifty})),real=p.truth<2?all.filter(c=>c.v!==null):all;let clue=null;
+ if(real.length){const c=by(real,c=>(c.s?0:1)+(p.inv[c.k].talk==null?.6:0)+Math.random()),said=p.inv[c.k].talk;let v=c.v;if(p.truth>1){const base=p.truth===2?TR[p.ch][p.inv[c.k].t]:c.v??rnd(2);v=Math.random()<TRUST[p.truth]?base:1-base;if(said!=null&&Math.random()<.7)v=said}clue={k:c.k,v}}
+ let say=null;if(as===1){if(p.truth===1)say=p.seen&&{...p.seen};else{const side=+(Math.random()<.75),o=others(G,p);say={j:by(o,j=>(side?1:-1)*G.ps[j].lean+Math.random()*2),side}}}
+ return{as,say,clue}};
+// What player i can work out: the chance each rival is the Culprit, from every way the other roles could fall
+const perm=a=>a.length<2?[a]:a.flatMap((x,k)=>perm([...a.slice(0,k),...a.slice(k+1)]).map(r=>[x,...r]));
+const deduce=(G,i,own=false)=>{const o=others(G,G.ps[i]),me=G.ps[i],left=(G.ps.length>4?[0,1,2,3,4]:[0,1,2,3]).filter(t=>t!==me.truth),out={},CL=claims(G);o.forEach(j=>out[j]=0);let sum=0;
+ const fit=(c,v,cul)=>{const r=c.shifty?1-LIAR:.98;return TR[cul][c.t]===v?r:1-r};
+ for(const t of perm(left)){if(me.truth!==2&&!t.slice(0,o.length).includes(2))continue;let w=1;const at={[i]:me.truth};o.forEach((j,k)=>at[j]=t[k]);
+  const cul=G.ps[+Object.keys(at).find(j=>at[j]===2)].ch;
+  for(const c of me.inv)if(c.v!==null)w*=fit(c,c.v,cul);
+  if(!own)for(const j of o){const p=G.ps[j],bad=at[j]>1;
+   for(const c of p.inv)if(c.talk!=null){const m=TR[cul][c.t]===c.talk;w*=.1+.85*(bad&&p.knows!==null&&c.knew===1?(m?TRUST[at[j]]:1-TRUST[at[j]]):fit(c,c.talk,cul))}
+   w*=Math.exp((bad?1:-1)*p.lean/2);
+   if(p.claim){w*=CL[at[j]][p.claim.as];const y=p.claim.say;if(y&&at[j]===1&&(at[y.j]>1)!==!!y.side)w*=.03;
+    const q=p.claim.clue,c=q&&p.inv[q.k];if(c&&c.talk!=null){if(c.talk!==q.v)w*=bad?.3:.02}else if(c){if(at[j]<2)w*=fit(c,q.v,cul);else w*=TR[cul][c.t]===q.v?TRUST[at[j]]:1-TRUST[at[j]]}else if(p.inv.length)w*=at[j]<2?.4:.1}
+   if(me.seen&&me.seen.j===j&&bad!==!!me.seen.side)w=0}
+  sum+=w;for(const j of o)if(at[j]===2)out[j]+=w}
+ for(const j of o)out[j]/=sum||1;return out};
+// The Moll goes straight when she's fairly sure who did it. Otherwise she mostly stays crooked.
+const botFlip=(G,i)=>{const q=Object.values(deduce(G,i));return Math.max(...q)>.6?Math.random()<.8:Math.random()<.3};
+const honestSide=p=>p.truth<2||(p.truth===4&&p.flip);
+// Honest bots name their best guess. Crooked bots pile on whoever looks easiest to convict.
+const botVote=(G,i)=>{const p=G.ps[i],o=others(G,p),q=deduce(G,i);if(honestSide(p))return by(o,j=>q[j]+Math.random()*.25);
+ const heat=j=>G.ps.filter(x=>x!==p&&x.claim?.say?.j===j&&x.claim.say.side).length*1.2+G.ps[j].S*.2+(p.claim?.say?.j===j&&p.claim.say.side?1:0);
+ return by(o,j=>heat(j)-(p.truth>2?q[j]*3:0)+Math.random())};
+const ALIBI=1.5;
+// A finished alibi gives a heavier vote. Most votes is convicted; a tie goes to the higher Suspicion; still tied is a hung jury (-1).
+const convict=(G,v)=>{const n=G.ps.map((_,j)=>v.reduce((a,x,i)=>a+(x===j?(G.ps[i].free?ALIBI:1):0),0)),m=Math.max(...n);let t=n.map((_,j)=>j).filter(j=>n[j]===m);
+ if(t.length>1){const s=Math.max(...t.map(j=>G.ps[j].S));t=t.filter(j=>G.ps[j].S===s)}return{n,who:t.length===1?t[0]:-1}};
+const honestWin=(G,c)=>c.who>=0&&G.ps[c.who].truth===2;
+const botDodges=(p,c)=>p.ch==='business'&&p.tok&&(c.framed||p.S+twistCost(p,c)>=p.limit);
+// Choices: bluffing, challenging, planting, digging deeper
+const LIE=2; // Suspicion for a bluff that is caught
+const lieCost=p=>LIE;
+const held=p=>p.have.filter(x=>x!==null).length;
+const canBluff=p=>held(p)<2; // the third card is always rolled in the open
+const botDigs=p=>p.S<=p.limit-3&&Math.random()<.4;
+const botBluffs=p=>Math.random()<(p.S+1>=p.limit?.9:(p.S+lieCost(p)>=p.limit?.25:.45)+(p.knows===null?0:p.knows?.1:-.12));
+const botDoubts=(q,p,c)=>!q.out&&Math.random()<(q.S+1>=q.limit?.02:[0,0,0,.1,.16,.26,.3][need(p,c)]+.06*held(p));
+const rivals=(G,p)=>G.ps.filter(q=>q!==p&&!q.out);
+const botPlants=(G,p)=>{const t=rivals(G,p).sort((a,b)=>held(b)*2+b.S-held(a)*2-a.S)[0];return t&&(p.S===0||p.S<p.limit-2&&(held(t)===2||t.S+1>=t.limit))?t:null};
+const over=G=>G.ps.some(p=>p.free)||G.ps.every(p=>p.out)||!G.deck.length;
+const guilty=p=>TRUTH[p.truth][0]===1;
+const newGame=(me,bots)=>{const t=shuffle(bots>3?[0,1,2,3,4]:[2,...shuffle([0,1,3]).slice(0,bots)]),cast=shuffle(Object.keys(CH).filter(k=>k!==me)).slice(0,bots);
+ const ps=[me,...cast].map((c,i)=>player(c,i>0,t.shift()));return{v:4,ps,deck:deckNew(),cur:rnd(ps.length)}};
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),K='#15110f',P='#f6eddb',R='#e5431c',Y='#f3ad1f';
+const ART={
+drawer:'<path d="M10 14 90 10 92 88 8 92Z"/><path class="b" d="M18 22 82 19 83 48 17 51Z"/><path class="b" d="M17 58 84 55 85 80 16 84Z"/><path d="M44 34 56 33 56 39 45 40ZM44 64 57 63 54 78 47 78Z"/>',
+lineup:'<path d="M0 18 100 14 100 18 0 22ZM0 40 100 36 100 40 0 44Z"/><path d="M8 96 10 56 16 50 14 32 28 31 28 50 34 56 34 96Z"/><path class="c" d="M38 96 39 50 45 44 43 24 58 23 57 44 63 50 63 96Z"/><path d="M67 96 68 60 74 54 73 37 87 36 86 54 92 60 93 96Z"/>',
+tip:'<path d="M8 30 26 12 74 10 92 28 88 42 70 40 66 28 34 29 30 42 12 44Z"/><path d="M30 46 70 44 86 90 14 92Z"/><path class="b" d="M40 56 60 55 66 76 34 77Z"/>',
+friend:'<path d="M4 96 8 62 20 54 16 30 36 28 36 54 48 62 46 96Z"/><path class="c" d="M54 96 54 60 64 52 62 26 84 27 82 52 92 60 97 96Z"/><path d="M36 14 64 10 62 22 52 22 46 30 46 23 38 24Z"/>',
+poly:'<path d="M0 50 18 50 24 40 32 60 40 14 50 88 60 34 66 54 72 48 100 48 100 53 74 54 66 66 60 52 50 104 40 34 33 74 24 54 21 56 0 56Z"/>',
+stairs:'<path d="M12 92 12 78 30 76 30 62 47 61 48 46 64 45 65 30 82 29 82 14 92 13 90 92Z"/>',
+drum:'<path d="M18 46 82 42 78 86 24 88Z"/><path class="b" d="M22 56 79 53 78 60 23 63Z"/><path d="M14 14 20 10 56 40 50 44ZM84 10 89 15 58 41 52 38Z"/>',
+torch:'<path d="M40 52 62 50 55 94 46 94Z"/><path d="M30 44 72 41 68 53 34 54Z"/><path class="c" d="M36 40 33 26 44 30 48 6 58 24 66 17 65 39Z"/>',
+church:'<path d="M14 92 16 58 36 46 36 34 50 16 64 33 64 46 85 57 86 92Z"/><path d="M47 2 53 2 53 18 47 18ZM41 6 59 6 59 11 41 11Z"/><path class="b" d="M43 92 44 70 50 62 57 70 57 92Z"/>',
+key:'<path fill-rule="evenodd" d="M12 26 34 10 54 24 52 42 92 78 86 88 76 82 70 88 62 80 66 74 42 52 22 52ZM24 30 28 42 40 38 40 26Z"/>',
+cat:'<path d="M0 100 0 82 48 62 100 80 100 100Z"/><path d="M26 66 32 44 56 38 60 20 66 27 74 26 80 18 82 38 74 46 74 70 66 68 64 56 42 60 38 70ZM30 50 12 40 16 14 22 16 20 36 36 44Z"/>',
+hat:'<path d="M28 44 34 16 50 22 68 14 74 42ZM6 48 95 40 90 53 10 59Z"/><path class="c" d="M30 40 73 36 74 43 28 47Z"/><path d="M20 98 30 78 48 84 70 76 84 98Z"/>',
+plane:'<path d="M8 38 92 26 93 34 9 47ZM16 62 88 54 88 61 17 70Z"/><path d="M42 36 60 34 64 62 54 80 44 64Z"/><path d="M24 42 28 42 30 66 26 66ZM76 34 80 34 80 58 76 58Z"/><path class="c" d="M50 72 57 72 72 92 66 94 54 80 40 95 35 90Z"/>',
+tie:'<path d="M38 6 62 8 57 24 43 24ZM43 27 58 27 70 78 52 96 32 80Z"/><path class="c" d="M40 40 61 48 63 57 38 48ZM36 60 65 69 67 77 34 69Z"/>',
+rails:'<path d="M46 4 50 4 30 98 16 98ZM56 4 60 4 90 98 76 98Z"/><path d="M40 24 68 22 69 28 38 30ZM33 44 74 42 76 50 31 52ZM25 68 82 66 84 76 23 78Z"/>',
+pool:'<path d="M6 40 94 34 96 92 4 94Z"/><path class="b" d="M12 58 30 52 48 60 66 52 88 58 88 63 66 58 48 66 30 58 12 64ZM12 76 30 70 48 78 66 70 88 76 88 81 66 76 48 84 30 76 12 82Z"/><path d="M62 10 67 10 67 52 62 52ZM78 9 83 9 83 51 78 51ZM62 20 83 19 83 24 62 25Z"/>',
+stamp:'<path d="M14 12 22 16 30 10 38 15 46 10 54 15 62 10 70 15 78 10 86 14 83 24 88 34 83 44 88 54 83 64 88 74 84 88 74 85 66 90 58 85 50 90 42 85 34 90 26 85 14 88 17 76 12 66 17 56 12 46 17 36 12 26Z"/><path class="b" d="M26 26 74 24 74 74 27 76Z"/><path d="M48 30 53 30 57 52 66 72 57 72 50 60 44 72 35 72 44 52Z"/>',
+lines:'<path d="M12 98 24 60 18 34 30 4 40 6 30 34 36 62 26 98ZM40 98 52 60 46 34 58 4 68 6 58 34 64 62 54 98ZM68 98 80 60 74 34 84 4 94 6 86 34 92 62 82 98Z"/>'};
+const FIG={
+lonely:['<path d="M36 40 65 38 62 66 50 74 39 66Z"/><path d="M12 100 20 82 42 72 58 71 80 80 90 100Z"/><path d="M32 34 37 14 50 19 64 12 69 32 88 38 86 44 14 46 15 39Z"/>','<path d="M46 74 56 73 51 90Z"/>'],
+business:['<path d="M35 24 48 12 68 18 67 52 52 66 38 54Z"/><path d="M6 100 12 72 42 62 60 62 90 70 95 100Z"/>','<path d="M40 64 62 64 51 98Z"/><path d="M36 25 66 28 66 32 37 30Z"/>','<path d="M48 67 55 67 57 90 51 97 46 90Z"/>'],
+charmer:['<path d="M32 18 62 8 70 22 66 52 50 66 36 52Z"/><path d="M8 100 18 70 44 62 58 62 84 72 94 100Z"/>','<path d="M34 66 50 71 66 65 67 80 51 75 35 81Z"/><path d="M44 46 62 41 58 52 48 53Z"/>'],
+thief:['<path d="M34 26 66 24 64 54 50 68 37 56Z"/><path d="M10 100 16 74 42 64 60 64 84 72 92 100Z"/><path d="M24 26 40 8 72 10 82 22 66 28Z"/>','<path d="M14 82 88 78 90 85 13 89Z"/><path d="M36 34 65 32 64 42 37 43Z"/>'],
+amnesia:['<path d="M33 18 50 8 46 26 53 38 46 50 50 66 37 54Z"/><path d="M56 9 69 20 67 52 56 65 53 51 60 38 53 25Z"/><path d="M8 100 16 72 42 64 60 64 86 72 94 100Z"/>','<path d="M46 66 58 66 52 84Z"/>'],
+schemer:['<path d="M26 60 28 18 48 6 72 16 76 60 62 58 50 68 40 58Z"/><path d="M12 100 20 78 44 66 58 66 82 76 90 100Z"/>','<path d="M38 28 64 26 62 50 50 62 40 52Z"/>','<path d="M34 32 50 34 67 30 64 42 53 42 50 37 47 43 37 42Z"/>']};
+// [background, clothes, which figure paths are clothes]
+const COL={lonely:['#8fb8cc','#23506e',[1,2]],business:['#f3ad1f','#5b4a9c',[1]],charmer:['#f2a0ae','#8c1440',[1]],thief:['#7fc7b5','#0d5f58',[1,2]],amnesia:['#c8b4ea','#a8441c',[2]],schemer:['#c3cf5c','#3d5a1c',[1]]};
+const fig=c=>`<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMax meet" aria-hidden="true" style="--c1:${COL[c][0]};--c2:${COL[c][1]}"><g class="fig" fill="${K}">${FIG[c][0].match(/<path.*?\/>/g).map((x,i)=>COL[c][2].includes(i)?x.replace('<path',`<path fill="${COL[c][1]}"`):x).join('')}</g><g fill="${P}">${FIG[c][1]}</g><g fill="${K}">${FIG[c][2]||''}</g></svg>`;
+const BG=[Y,'#6eb0de','#93c47d',R,'#ffffff'],hue=c=>c.group==='flash'?'#cdb8ee':c.framed?'#8f1230':BG[c.t];
+const art=c=>{const bg=hue(c);return`<svg viewBox="-20 -8 140 116" aria-hidden="true"><path fill="${bg}" d="M-20-8H120V108H-20Z"/><path fill="#fff" opacity=".22" d="M-20-8 70-8-20 80Z"/><g fill="${c.framed&&c.group!=='flash'?P:K}">${ART[c.art].replaceAll('class="b"',`fill="${bg}"`).replaceAll('class="c"',`fill="${c.framed?Y:c.t===3&&c.group!=='flash'?P:R}"`)}</g></svg>`};
+let G,run=0,fast=true,stats={n:0,won:0};
+const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch{return null}};
+let saved=null;const save=()=>{saved=JSON.stringify({G,fast});store('alibi-game',{G,fast})};
+const show=id=>{for(const i of['setup','play','end'])$(i).hidden=i!==id;$('hero').hidden=id!=='setup';if(id!=='play')$('story').innerHTML=''};
+const cname=p=>CH[p.ch][0],who=p=>p.bot?cname(p):'You';
+const role=p=>TRUTH[p.truth][1].replace('The','the');
+const QUESTION={0:'does the Culprit smoke?',1:'does the Culprit wear a hat?',2:'which hand does the Culprit use?',badge:'do I carry a badge?',money:'is there dirty money on me?'};
+const looks=p=>p.inv.map(c=>`${ASKS[c.t]}${c.shifty?' (shifty)':''}`).join(', ');
+// What a person has worked out about themselves so far
+const self=p=>{const b=p.badge,m=p.knows!==null,cop=TRUTH[p.truth][3];if(!b&&!m)return"You don't know who you are yet.";
+ if(!m)return cop?"You carry a badge, so you're a cop. Clean or dirty?":"You carry no badge, so you're not a cop.";
+ if(!b)return p.knows?'There was dirty money on you. You\'re crooked.':"Your hands are clean. You're honest.";
+ if(p.knows&&!cop&&G.ps.length>4&&!G.told)return"No badge and dirty money. You're the Culprit or the Moll.";return`You're ${role(p)}.`};
+const powerText=p=>!sure(p)?'':p.used?'Your power is spent.':p.truth===4&&!G.told?TRUTH[2][2]:TRUTH[p.truth][2];
+// ---- Notebook. Every lead has a source (you, or someone else) and a level the player can change: 0 unsure, 1 sure, 2 false.
+const ROLES=['Wrong Man','Clean Cop','Culprit','Dirty Cop','Moll'];
+const leads=()=>{const m=G.ps[0],a=[],L=(id,who,def,x)=>a.push({id,who,lv:G.mark?.[id]??def,...x});
+ m.inv.forEach((c,k)=>{if(c.v!==null)L('m'+k,0,+!c.shifty,{t:c.t,v:c.v,from:`${c.sc===undefined?'':SCENE[c.t][c.v][c.sc]+' '}Your clue, from ${c.film}${c.shifty?', a shifty film':''}.`})});
+ if(m.seen)L('c'+m.seen.j,0,1,{j:m.seen.j,v:m.seen.side,from:'Your check as the Clean Cop'});
+ G.ps.forEach((p,i)=>{if(p.bot)p.inv.forEach((c,k)=>{if(c.talk!=null)L(`t${i}_${k}`,i,0,{t:c.t,v:c.talk,from:`${cname(p)} said so, from ${c.film}${c.shifty?', a shifty film':''}`})})});
+ G.ps.forEach((p,i)=>{if(!p.bot||!p.claim)return;const q=p.claim.clue,c=q&&p.inv[q.k],y=p.claim.say;
+  if(c&&c.talk!==q.v)L('s'+i,i,0,{t:c.t,v:q.v,from:`${cname(p)} says so, from ${c.film}${c.shifty?', a shifty film':''}`});if(y)L('k'+i,i,0,{j:y.j,v:y.side,from:`${cname(p)} claims to have checked`})});
+ (G.notes||[]).forEach(n=>L(n.id,n.who,0,{...n,from:n.who?`You heard this from ${cname(G.ps[n.who])}`:'Your hunch',own:true}));return a};
+const nm=j=>G.ps[j].bot?cname(G.ps[j]):'You',are=j=>j?'is':'are';
+const says=l=>l.j===undefined?`The Culprit ${TRAIT[l.t][l.v]}`:`${nm(l.j)} ${are(l.j)} ${l.v?'crooked':'honest'}`;
+// What the leads on one question add up to
+const sums=a=>{const live=a.filter(l=>l.lv<2),hard=live.filter(l=>l.lv===1),b=hard.length?hard:live;if(!b.length)return null;
+ return{clash:b.some(l=>l.v!==b[0].v),v:b[0].v,sure:!!hard.length,cls:`${b.some(l=>!l.who)?'mine':'heard'} ${hard.length?'sure':'maybe'}`}};
+// Holes in a rival's story: [certain?, text]. Certain means it cannot be true; the rest depends on somebody else.
+const spoken=p=>[...p.inv.filter(c=>c.talk!=null).map(c=>({...c,v:c.talk})),...(p.claim?.clue&&p.inv[p.claim.clue.k].talk!==p.claim.clue.v?[{...p.inv[p.claim.clue.k],v:p.claim.clue.v}]:[])];
+const holes=(i,all)=>{const m=G.ps[0],p=G.ps[i],out=[],q=p.claim,add=(c,t)=>{if(!out.some(x=>x[1]===t))out.push([c,t])},pos=t=>['smoking','the hat','the hand'][t];
+ if(q?.clue){const c=p.inv[q.clue.k];if(c.talk!=null&&c.talk!==q.clue.v)add(1,`They changed their story about ${pos(c.t)}.`)}
+ for(const c of spoken(p)){if(c.shifty)continue;
+  if(m.inv.some(x=>!x.shifty&&x.v!==null&&x.t===c.t&&x.v!==c.v))add(1,`What they said about ${pos(c.t)} is false. Your own reliable clue proves it.`);
+  else if(all.some(l=>l.lv===1&&l.t===c.t&&l.v!==c.v&&l.who!==i))add(0,`What they said about ${pos(c.t)} doesn't match a lead you're sure of.`);
+  G.ps.forEach((o,j)=>{if(j&&j!==i&&spoken(o).some(x=>!x.shifty&&x.t===c.t&&x.v!==c.v))add(0,`Disagrees with ${cname(o)} about ${pos(c.t)}. Both films are reliable, so somebody made it up.`)})}
+ if(q){const mine=G.told?[0,1,-1,-1,2][m.truth]:-1;if(q.as===mine)add(1,`They claim to be the ${ROLES[m.truth]}. That's you.`);
+  G.ps.forEach((o,j)=>{if(j&&j!==i&&o.claim?.as===q.as)add(0,`${cname(o)} also claims to be the ${ROLES[[0,1,4][q.as]]}. At least one of them is lying.`)});
+  if(q.as===1&&!q.say)add(1,'Says they never checked anyone. The real Clean Cop always gets to.');
+  if(q.say?.j===0&&G.told&&q.say.side!==+guilty(m))add(1,`Got you wrong: they say you're ${q.say.side?'crooked':'honest'}.`);
+  if(q.say&&m.seen&&q.say.j===m.seen.j&&q.say.side!==m.seen.side)add(1,`Your own check of ${nm(m.seen.j)} says otherwise.`)}
+ for(const n of G.notes||[])if(n.who===i&&n.t!==undefined&&!(p.asked||[]).some(a=>a.q===n.t))add(1,`You heard them talk about ${pos(n.t)}, but they never asked about it.`);
+ return out.sort((a,b)=>b[0]-a[0])};
+const SHORT={0:'Smokes',1:'Hat',2:'Hand',badge:'Badge',money:'Money'};
+const told=p=>p.inv.filter(c=>c.talk!=null).length+(p.claim?1:0);
+const file=(p,i,all)=>{const a=p.asked||[],n=told(p),on=n&&G.peek?.[i]===n,h=on?holes(i,all):[];return`<div class="file"><h4>${nm(i)}</h4><div class="asks">${Object.keys(SHORT).map(q=>{const x=a.filter(y=>String(y.q)===q);return`<span class="${x.length?'on':''}"><b>${SHORT[q]}</b>${x.length?x.map(y=>y.film+(y.shifty?' (shifty)':'')).join(', '):'Not asked'}</span>`}).join('')}</div>${
+ p.inv.length?`<ul>${p.inv.map(c=>`<li>Asked ${QUESTION[c.t]} ${c.talk!=null?`Said: the Culprit <b>${TRAIT[c.t][c.talk]}</b>.`:'Kept quiet.'}</li>`).join('')}${p.claim?.clue?`<li>In their statement: the Culprit <b>${TRAIT[p.inv[p.claim.clue.k].t][p.claim.clue.v]}</b>.</li>`:''}</ul>`:''}${h.map(([c,t])=>`<p class="hole ${c?'lie':''}"><b>${c?'Lie':'Suspicious'}:</b> ${t}</p>`).join('')}${on?(h.length?'':'<p class="hole">Nothing wrong with this story so far.</p>'):n?`<button class="add" data-peek="${i}">Check this story</button>`:'<p>Has told you nothing yet.</p>'}</div>`};
+const word=(k,v)=>k===2?(v?'Left':'Right'):v?'Yes':'No';
+const notebook=()=>{const all=leads(),T=[0,1,2].map(t=>sums(all.filter(l=>l.t===t))),tag=G.tag||{},guess=G.guess||{};
+ const hard=T.filter(x=>x&&x.sure&&!x.clash).length,fits=G.ps.map((p,i)=>i).filter(i=>T.every((x,t)=>!x||!x.sure||x.clash||TR[G.ps[i].ch][t]===x.v));
+ const list=fits.map(nm),names=list.length>1?list.slice(0,-1).join(', ')+' and '+list.at(-1):list[0];
+ const roles=ROLES.slice(0,G.ps.length>4?5:4);
+ const rows=G.ps.map((p,i)=>{const side=sums(all.filter(l=>l.j===i)),out=tag[i]===2||(!tag[i]&&!fits.includes(i));
+  return`<tr class="${out?'out':''} ${tag[i]===1?'sus1':''}"><th scope="row"><button data-tag="${i}" aria-label="${nm(i)}: change mark">${nm(i)}</button><small>${tag[i]===1?'Your suspect':tag[i]===2?'Cleared by you':out?'Ruled out':p.bot&&p.claim?`Says: ${ROLES[[0,1,4][p.claim.as]]}`:''}</small>${i&&G.peek?.[i]===told(p)&&holes(i,all).some(x=>x[0])?'<small class="clash">Caught lying</small>':''}${side?`<small class="${side.clash?'clash':side.cls}">${side.clash?'Honest or crooked?':(side.v?'Crooked':'Honest')+(side.sure?'':'?')}</small>`:''}${p.bot?`<select id="guess${i}" data-guess="${i}" aria-label="Your guess for ${nm(i)}'s role"><option value="">Role?</option>${roles.map((x,k)=>`<option value="${k}" ${guess[i]===k?'selected':''}>${x}</option>`).join('')}</select>`:''}</th>${TR[p.ch].map((v,k)=>{const x=T[k],c=!x||x.clash?'':v===x.v?x.cls:x.sure?'miss':'';return`<td class="${c}">${word(k,v)}</td>`}).join('')}</tr>`}).join('');
+ const d=G.draft||{};
+ return`<section class="nb"><h2>${CASES[G.crime][0]}</h2><p>${CASES[G.crime][1]}</p><h3>What you know</h3><p>${!hard?'Mark a lead as sure and the grid rules people out.':fits.length?`<b>${names}</b> ${fits.length>1||fits[0]===0?'fit':'fits'} your sure leads.`:'<b>Nobody fits.</b> One of your sure leads must be wrong.'}</p>
+ <div class="key"><span class="mine sure">From you, sure</span><span class="mine maybe">From you, unsure?</span><span class="heard sure">From others, sure</span><span class="heard maybe">From others, unsure?</span></div>
+ <table><thead><tr><th>Suspect</th><th>Smokes</th><th>Hat</th><th>Hand</th></tr></thead><tbody><tr><th scope="row">The Culprit</th>${T.map((x,k)=>`<td class="${x?(x.clash?'clash':x.cls):''}">${x?(x.clash?'Clash':word(k,x.v)+(x.sure?'':'?')):'Unknown'}</td>`).join('')}</tr>${rows}</tbody></table><p style="margin-top:8px">Tap a name to mark it as your suspect, then as cleared.</p>
+ <h3>Leads</h3><p>${all.length?'Change your mind any time. The grid follows.':'Nothing yet. Win a card and look into the crime, or add something you heard.'}</p>
+ ${all.map(l=>`<div class="lead ${l.lv===2?'off':''}"><mark class="${l.who?'heard':'mine'} ${l.lv?'sure':'maybe'}">${says(l)}</mark><p>${l.from}</p><div role="group" aria-label="${says(l)}">${[[1,'Sure'],[0,'Unsure'],[2,'False']].map(([v,x])=>`<button data-lead="${l.id}" data-lv="${v}" aria-pressed="${l.lv===v}">${x}</button>`).join('')}${l.own?`<button data-del="${l.id}">Remove</button>`:''}</div></div>`).join('')}
+ <h3>Add a lead</h3><label for="nwho">Who told you?</label><select id="nwho">${G.ps.map((p,i)=>`<option value="${i}" ${+d.who===i?'selected':''}>${i?cname(p):'My own hunch'}</option>`).join('')}</select>
+ <label for="nwhat">What about?</label><select id="nwhat">${[...TRAIT.flatMap((x,t)=>x.map((y,v)=>[`t${t}${v}`,`The Culprit ${y}`])),...G.ps.flatMap((p,j)=>j?[0,1].map(v=>[`j${j}${v}`,`${nm(j)} is ${v?'crooked':'honest'}`]):[])].map(([v,x])=>`<option value="${v}" ${d.what===v?'selected':''}>${x}</option>`).join('')}</select><button class="add" data-add="1">Add lead</button>
+ <h3>Who asked what</h3><p>Questions are public. Compare what each person says with what they asked, with your own clues and with each other. Stuck? Check a story and the notebook will look for holes.</p>${G.ps.map((p,i)=>i?file(p,i,all):'').join('')}</section>`};
+const drawBook=()=>{for(const n of document.querySelectorAll('[data-nb]'))if(n.closest('[hidden]')===null)n.innerHTML=notebook()};
+let bookOpen=false,onShut=[];
+const openBook=v=>{bookOpen=v;$('book').hidden=!v;document.documentElement.style.overflow=v?'hidden':'';if(v){drawBook();$('book').scrollTop=0;$('shut').focus({preventScroll:true})}else{$('book').querySelector('[data-nb]').innerHTML='';onShut.splice(0).forEach(f=>f());$('open-book').focus({preventScroll:true})}};
+let quitFrom=null;
+const askQuit=v=>{$('leave').hidden=!v;if(v){quitFrom=document.activeElement;$('leave-no').focus({preventScroll:true})}else quitFrom?.focus?.({preventScroll:true})};
+$('quit').onclick=()=>askQuit(true);$('leave-no').onclick=()=>askQuit(false);
+$('leave-yes').onclick=()=>{$('leave').hidden=true;run++;$('act').innerHTML='';$('act').onclick=null;setup(true);scrollTo(0,0)};
+document.addEventListener('keydown',e=>{if($('leave').hidden)return;if(e.key==='Escape')askQuit(false);if(e.key==='Tab'){e.preventDefault();(document.activeElement===$('leave-no')?$('leave-yes'):$('leave-no')).focus()}});
+$('open-book').onclick=()=>openBook(true);$('shut').onclick=()=>openBook(false);
+document.addEventListener('keydown',e=>{if(!bookOpen)return;if(e.key==='Escape')openBook(false);if(e.key==='Tab'){const f=[...$('book').querySelectorAll('button,select')],a=f[0],z=f.at(-1);if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
+const redraw=sel=>{save();drawBook();const x=[...document.querySelectorAll(sel)].find(n=>n.offsetParent!==null);x?.focus({preventScroll:true})};
+document.addEventListener('click',e=>{const b=e.target.closest('.nb button');if(!b||!G?.ps)return;const x=b.dataset;
+ if(x.tag){G.tag={...G.tag,[x.tag]:((G.tag?.[x.tag]||0)+1)%3};redraw(`[data-tag="${x.tag}"]`)}
+ else if(x.lead){G.mark={...G.mark,[x.lead]:+x.lv};redraw(`[data-lead="${x.lead}"][data-lv="${x.lv}"]`)}
+ else if(x.peek){G.peek={...G.peek,[x.peek]:told(G.ps[x.peek])};redraw('.file button, .hole')}
+ else if(x.del){G.notes=G.notes.filter(n=>n.id!==x.del);redraw('[data-add]')}
+ else if(x.add){const n=b.closest('.nb'),w=n.querySelector('#nwhat').value,o={id:'n'+Date.now(),who:+n.querySelector('#nwho').value,v:+w[2]};o[w[0]]=+w[1];G.notes=[...(G.notes||[]),o];redraw('[data-add]')}});
+document.addEventListener('change',e=>{const x=e.target;if(!x.closest('.nb')||!G?.ps)return;if(x.dataset.guess)G.guess={...G.guess,[x.dataset.guess]:x.value===''?undefined:+x.value};else G.draft={...G.draft,[x.id==='nwho'?'who':'what']:x.value};save()});
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const pick=a=>a[rnd(a.length)];
+
+function setup(fresh){show('setup');
+ if(fresh){G={phase:'setup',crime:rnd(6),bots:G?.v===4?G.bots:4,v:4,me:G?.me||G?.ps?.[0].ch||pick(Object.keys(CH))}}
+ $('crime').textContent=CASES[G.crime][0];$('brief').textContent=`${CASES[G.crime][1]} The police want you for ${CRIMES[G.crime]}.`;
+ $('pick').innerHTML=Object.keys(CH).map(c=>`<button class="who" data-c="${c}" aria-pressed="${c===G.me}">${fig(c)}<h3>${CH[c][0]}</h3></button>`).join('');
+ $('about').innerHTML=`<b>${CH[G.me][0]}.</b> ${CH[G.me][1]}<br><b>But:</b> ${CH[G.me][2]}`;
+ $('bots').innerHTML=[2,3,4].map(n=>`<button data-n="${n}" aria-pressed="${n===G.bots}">${n}</button>`).join('');
+ $('stats').textContent=stats.n?`Cases: ${stats.n}. Wins: ${stats.won}.`:'';save()}
+$('pick').onclick=e=>{const b=e.target.closest('button');if(b){const c=b.dataset.c;G.me=c;setup();$('pick').querySelector(`[data-c=${c}]`).focus({preventScroll:true})}};
+$('bots').onclick=e=>{const b=e.target.closest('button');if(b){G.bots=+b.dataset.n;setup()}};
+$('go').onclick=()=>{G={phase:'play',crime:G.crime,bots:G.bots,mark:{},tag:{},guess:{},notes:[],...newGame(G.me,G.bots)};save();play();scrollTo(0,0)};
+const setFast=()=>{$('fast').textContent=`Fast: ${fast?'on':'off'}`;$('fast').setAttribute('aria-pressed',fast)};
+$('fast').onclick=()=>{fast=!fast;setFast()};
+
+const sentence=p=>{const h=p.have.map(n=>n===null?null:cardOf(n)),a=[];
+ if(h[0])a.push(`I was ${h[0].phrase}.`);if(h[1])a.push(`${h[1].text} saw me.`);if(h[2])a.push(`I have ${h[2].phrase}.`);return a.join(' ')};
+function seats(){
+ 
+ $('seats').className=G.ps.length>4?'five':'';
+ $('seats').innerHTML=G.ps.map((p,i)=>`<div class="seat ${i===G.cur?'on':''} ${p.out?'out':''}">${fig(p.ch)}${G.ps[0].seen?.j===i?`<em>${G.ps[0].seen.side?'Crooked':'Honest'}</em>`:p.knows!==null?'<em>Knows</em>':''}<b>${p.bot?(G.ps.length>4?cname(p).replace('The ',''):cname(p)):'You'}${p.out?' (caught)':''}</b><div class="pips" role="img" aria-label="Suspicion ${p.S} of ${p.limit}">${Array.from({length:p.limit},(_,k)=>`<i class="${k<p.S?'f':''}"></i>`).join('')}</div><div class="got">${['P','W','E'].map((l,k)=>`<span style="${p.have[k]!==null?`background:${BG[k]};color:${K}`:''}" title="${TYPES[k]}${p.have[k]!==null?'':' needed'}">${l}</span>`).join('')}</div></div>`).join('');
+ const m=G.ps[0];
+ $('slots').innerHTML=m.have.map((n,i)=>{if(n===null)return`<div class="slot"><b>${TYPES[i]}</b>${m.out?'Never found':'Still needed'}</div>`;const c=cardOf(n);
+  return`<div class="slot f" style="background:${BG[i]}"><b><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="${K}">${ART[c.art].replaceAll('class="b"',`fill="${BG[i]}"`).replaceAll('class="c"',`fill="${R}"`)}</g></svg>${TYPES[i]}</b>${c.text}</div>`}).join('');
+ $('story').innerHTML=`<h2>${self(m)}</h2>${powerText(m)?`<p>${powerText(m)}</p>`:''}<p>${G.deck.length} cards left in the deck.</p><h2 style="margin-top:14px">Your story</h2><p>${sentence(m)||'You have no story yet.'}</p><p><b>${cname(m)}:</b> ${CH[m.ch][1]} ${CH[m.ch][2]}</p>`}
+const say=t=>$('log').textContent=t;
+const back=()=>$('stage').innerHTML=`<div class="card back" style="animation:none"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="${K}">${ART.hat}</g></svg></div>`.replace('class="c"',`fill="${P}"`);
+const sides=k=>[[k.b,k.bold],[k.s,k.safe]].map(([o,l])=>`<b>${l}:</b> ${Array.isArray(o)?`honest ${o[0]}+, crooked ${o[1]}+`:'no roll'}`).join('<br>');
+const front=c=>$('stage').innerHTML=`<div class="card${c.con?' con':''}">${art(c)}<div><h3>${c.text}</h3><p><b class="tag" style="background:${hue(c)};color:${c.framed?P:K}">${TYPES[c.t]}${c.framed?', framed':c.t<3&&c.group==='shifty'?', shifty':c.t<3&&c.group==='flash'?', flashback':''}</b><br>${c.con?sides(c.con):c.film}</p></div></div>`;
+const PIP=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
+const face=(n,r)=>{let d=$('die');if(!d){d=document.createElement('div');d.id='die';d.setAttribute('role','img');$('stage').append(d)}d.className=r?'r':'';d.ariaLabel=`Die: ${n}`;d.innerHTML=Array.from({length:9},(_,i)=>PIP[n].includes(i)?'<i></i>':'<b></b>').join('')};
+const cover=()=>{face(1);$('die').ariaLabel='Hidden roll';$('die').innerHTML='<b class="cut" style="grid-area:1/1/4/4;font-size:44px">?</b>'};
+const tap=(...b)=>new Promise(r=>{const f=$('act').contains(document.activeElement)||document.activeElement===document.body;
+ $('act').innerHTML=b.map((t,i)=>`<button data-i="${i}" class="${i?'':'gold'}">${t}</button>`).join('');if(f)$('act').firstChild.focus({preventScroll:true});
+ $('act').onclick=e=>{const x=e.target.closest('button');if(x){$('act').onclick=null;x.blur();$('act').innerHTML='';r(+x.dataset.i)}}});
+const EASY=['meets your eye','says it slowly and plainly','shrugs'],EDGY=['talks a little too fast','laughs at nothing','keeps checking the exits'];
+const hit=(q,n)=>{add(q,n);const Q=who(q);return n?` ${Q} ${n<0?(q.bot?'loses':'lose'):q.bot?'gains':'gain'} ${Math.abs(n)} Suspicion.${q.out?` ${Q} ${q.bot?'is':'are'} under arrest!`:''}`:''};
+const truthCard=p=>$('stage').innerHTML=`<div class="card"><svg viewBox="-20 -8 140 116" style="background:${guilty(p)?K:COL[p.ch][0]}" aria-hidden="true">${fig(p.ch).replace(/<svg[^>]*>|<\/svg>/g,'').replace(`class="fig" fill="${K}"`,`fill="${guilty(p)?R:K}"`)}</svg><div><h3>${TRUTH[p.truth][1]}</h3><p>${guilty(p)?'Crooked':'Honest'}</p></div></div>`;
+const sus=n=>n<0?`lose ${-n} Suspicion`:n?`gain ${n} Suspicion`:'nothing happens';
+const explain=(p,k)=>{const side=(o,l,rv)=>{const win=(rv?`a rival gains ${rv}`:sus(Array.isArray(o)?o[2]:o));return Array.isArray(o)?`${l}: on ${conNeed(p,o)}+ ${win}, otherwise ${sus(o[3])}.`:`${l}: ${win}.`};
+ return`${p.knows===null?"You don't know your side yet.":p.knows?"You're crooked.":"You're honest."} ${side(k.b,k.bold,k.rival?.[0])} ${side(k.s,k.safe,k.rival?.[1])}`};
+const spin=async(slow)=>{for(let i=0;i<5;i++){face(d6(),1);await wait(slow?85:35)}};
+
+async function power(p){const T=p.truth===4?2:p.truth,list=T===1?others(G,p):others(G,p).filter(j=>!G.ps[j].out);
+ say(['','Who do you check? Only you will see the answer.','Whose next hidden roll should fail? Nobody will know it was you.','Who gets the file? It arrives on their next turn, unsigned.'][T]);
+ const j=list[await tap(...list.map(j=>cname(G.ps[j])),'Not yet')];if(j===undefined)return;const q=G.ps[j],Q=cname(q);
+ if(T===1){check(G,p,j);seats();say(`You pull the file on ${Q}: ${p.seen.side?'crooked':'honest'}. Keep it to yourself, or don't.`)}
+ else{p.used=true;q[T===2?'jinx':'file']=true;say(T===2?`Done. ${Q}'s next hidden roll will fail.`:`Done. The file is on its way to ${Q}.`)}
+ save();await tap('Continue')}
+// The Wrong Man's reroll, offered to a person after a failed hidden roll
+const again=async(p,r)=>{if(!has(p,0))return false;say(`You rolled ${r}, but the truth is on your side. Use your one reroll?`);if(await tap('Reroll','Save it'))return false;p.used=true;return true};
+
+// After winning a card or digging deeper: learn about the crime, or about yourself. A bluffed card teaches nothing.
+async function investigate(p,c,real,lead){const me=!p.bot,f=facts(p);
+ if(me){let what;
+  if(!real){say(`${lead} You made it up, so there's nothing to learn. What do you pretend to look into?`);what=await tap(`The Culprit's ${ASKS[c.t]}`,'Yourself')?'self':'crime'}
+  else{const o=[['crime',`The Culprit's ${ASKS[c.t]}`],...f.map(x=>[x,x==='badge'?'Do I carry a badge?':'Is there dirty money on me?'])];say(`${lead} What do you look into?${c.group==='shifty'?' This film is shifty, so its clue could be a lie.':''}`);what=o[await tap(...o.map(x=>x[1]))][0]}
+  if(what==='crime'){const x=clue(G,p,c,real),same=TR[p.ch][x.t]===x.v;
+   seats();say(real?`${SCENE[x.t][x.v][x.sc]} The Culprit ${TRAIT[x.t][x.v]}.${x.shifty?' If you can believe it.':''}${same?` ${x.t===2?'So are you':x.v?'So do you':'Neither do you'}, as it happens.`:''} Everyone knows what you asked. Tell them anything?`:'Everyone thinks you have a clue. Tell them anything?');
+   const z=await tap('Keep it quiet',...[0,1].map(v=>`Say "${[['no smoker','smoker'],['no hat','a hat'],['right-handed','left-handed']][x.t][v]}"`));if(z)x.talk=z-1;return z?`You tell the table the Culprit ${TRAIT[x.t][z-1]}.`:'You keep it to yourself.'}
+  if(real){learnSelf(p,what,c);const T=TRUTH[p.truth];if(sure(p))truthCard(p);return`${what==='badge'?(T[3]?'There is a badge in your pocket.':'No badge in your pocket.'):(T[0]?'There is dirty money sewn into your coat.':'No dirty money. Your hands are clean.')} ${sure(p)?`${self(p)} ${powerText(p)}`:''}`}
+  ask(p,'badge',c);return'Your rivals think you asked if you carry a badge.'}
+ const what=botLook(p);let x=null;if(what==='crime'){x=clue(G,p,c,real);botTalk(p,x)}else if(real)learnSelf(p,what,c);else ask(p,what,c);
+ return`They ask: ${QUESTION[x?x.t:what]} ${x?(x.talk!=null?`"The Culprit ${TRAIT[x.t][x.talk]}," they say.`:'They keep the answer quiet.'):''}`.trim()}
+
+async function play(){const id=++run;show('play');setFast();
+ if(!G.begun&&G.deck.length===60){seats();back();say(`${CASES[G.crime][0]}. ${CASES[G.crime][1]} One of these ${G.ps.length} did it. It might even be you.`);await tap('Open the case');if(id!==run)return;G.begun=true}
+ const beat=async ms=>{await wait(fast||G.ps[0].out?ms*.45:ms);if(bookOpen)await new Promise(r=>onShut.push(r))},dead=()=>id!==run;
+ while(!over(G)){
+  const p=G.ps[G.cur];if(p.out){G.cur=(G.cur+1)%G.ps.length;continue}
+  save();seats();back();const me=!p.bot,W=who(p),V=(a,b)=>me?a:b;
+  if(p.file){p.file=false;say(`An unsigned file lands on ${me?'your':`${W}'s`} desk. Somebody on the take wants ${V('you','them')} to go down.${hit(p,2)}`);seats();
+   if(me)await tap('Continue');else await beat(1700);if(dead())return;
+   if(p.out){G.cur=(G.cur+1)%G.ps.length;save();if(over(G)&&!G.ps[0].out)await tap('Go to the interrogation');if(dead())return;continue}}
+  if(!me)botPower(G,p);
+  if(me){for(;;){const live=rivals(G,p),pw=has(p,1)?'Check a suspect':has(p,2)&&live.length?'Sabotage a rival':has(p,3)&&live.length?'Send an unsigned file':'';
+    say(pw?'Your move. Draw a card, or use your power first.':'Your move. Draw a card.');const x=await tap(...['Draw a card',pw].filter(Boolean));if(dead())return;if(!x)break;
+    await power(p);if(dead())return;seats();back()}}
+  else{say(`${W} reaches for the deck.`);await beat(800)}
+  if(dead())return;
+  const c=cardOf(G.deck.pop());
+  const k=kind(p,c);front(c);let msg='';
+  if(k==='twist'){const n=twistCost(p,c);let dodge=false;
+   say(`${c.framed?V("You've been framed!",`${W} has been framed!`):'A twist!'} ${c.text}.`);
+   if(me){if(p.ch==='business'&&p.tok)dodge=!(await tap('Talk your way out',`Take ${n} Suspicion`))}else{await beat(1100);dodge=botDodges(p,c)}
+   if(dead())return;
+   if(dodge){p.tok=0;msg=`${W} ${V('talk your','talks his')} way out of it. No Suspicion.`}else{add(p,n);msg=`${W} ${V('gain','gains')} ${n} Suspicion.`}
+  }else if(k==='flash'){
+   const x=p.ch==='amnesia'?-Math.min(2,p.S):0;add(p,x);const xs=x?` ${W} ${V('lose','loses')} ${-x} Suspicion.`:'';
+   const f=facts(p);
+   if(!f.length)msg=`A flashback, but there's nothing left to remember.${xs}${hit(p,-Math.min(1,p.S))}`;
+   else if(me){let x=f[0];say(`A flashback!${xs} Something about you comes back.`);if(f.length>1)x=f[await tap('Do I carry a badge?','Is there dirty money on me?')];else await tap(x==='badge'?'Do I carry a badge?':'Is there dirty money on me?');if(dead())return;learnSelf(p,x,c);if(sure(p))truthCard(p);msg=`${self(p)} ${powerText(p)}`}
+   else{const y=f.includes('money')?'money':'badge';learnSelf(p,y,c);msg=`${W} has a flashback. They ask: ${QUESTION[y]}`}
+  }else if(k==='con'){const q=c.con;let bold,t=null;
+   if(me){say(explain(p,q));bold=await tap(q.bold,q.safe)===0;if(dead())return;
+    if(q.rival){const rs=rivals(G,p);if(rs.length>1){say('Who do you name?');t=rs[await tap(...rs.map(cname))]}else t=rs[0]}}
+   else{say(`${W} faces ${c.text.replace('The','the')}.`);await beat(1200);bold=botBold(p,q);if(q.rival)t=rivals(G,p).sort((a,b)=>held(b)*2+b.S-held(a)*2-a.S)[0]}
+   if(dead())return;
+   const l0=p.lean;let res=conscience(p,q,bold);const did=q.did[bold?0:1];
+   if(res.roll){if(me){await spin(true);face(res.roll);if(!res.ok&&await again(p,res.roll)){p.lean=l0;res=conscience(p,q,bold);await spin(true);face(res.roll)}if(dead())return}else cover()}
+   const how=res.roll?(res.ok?'It went well':'It went badly'):'';
+   note(p,`${did}${t&&res.ok?` about ${t.bot?cname(t):'you'}`:''}${how?`. ${how}`:''}`);
+   msg=`${W} ${did}.${how?` ${how}.`:''}${t&&res.rival?hit(t,res.rival):''}${hit(p,res.self<0?-Math.min(p.S,-res.self):res.self)}`;
+  }else if(k==='dupe'){const n=Math.min(p.S,dupeGain(p)),noun=['a Place','a Witness','Evidence'][c.t],rs=rivals(G,p);let t=null;
+   let dig=false;
+   if(me){say(`${c.text}. You already have ${noun}. Cool things down, dig deeper, or frame a rival?`);
+    const i=await tap(n?`Lose ${n} Suspicion`:'Discard it','Dig deeper',...(rs.length?['Frame a rival']:[]));if(dead())return;dig=i===1;if(i===2){say('Who do you frame?');t=rs[await tap(...rs.map(cname))]}}
+   else{say(`${W} already has ${noun}.`);await beat(800);dig=botDigs(p);if(!dig)t=botPlants(G,p)}
+   if(dead())return;
+   if(t)note(p,`planted evidence on ${t.bot?cname(t):'you'}`);
+   if(dig){msg=await investigate(p,c,true,`${c.text} has more to say.`);if(dead())return;if(!me)msg=`${W} digs deeper. ${msg}`}
+   else if(t)msg=`${W} ${V('plant','plants')} it on ${t.bot?cname(t):'you'}.${hit(t,1)}`;
+   else{add(p,-n);msg=n?`The heat dies down. ${W} ${V('lose','loses')} ${n} Suspicion.`:'Nothing changes.'}
+  }else{const n=need(p,c),noun=TYPES[c.t].toLowerCase(),open=!canBluff(p);let ok=false,rr=0;
+   for(;;){say(`${c.text}. ${W} ${V('need','needs')} ${n} or more to keep this ${noun}.${open?` It's the last piece, so the roll is in the open.`:''}`);
+    if(me)await tap(`Roll ${n} or more`);else await beat(1000);if(dead())return;
+    for(let i=0;i<5;i++){face(d6(),1);await wait(fast&&!me?35:85)}
+    const r=open?d6():hidden(p);if(dead())return;if(me||open)face(r);else cover();ok=r>=n;rr=r;
+    if(!ok&&!(p.ch==='schemer'&&p.tok)&&(me?await again(p,r):has(p,0)&&(p.used=true)))continue;
+    if(dead())return;if(ok||p.ch!=='schemer'||!p.tok)break;
+    if(me){say(`You rolled ${r}. Your story is slipping.`);if(await tap('Reroll once',open?'Accept it':'Keep this roll'))break}
+    else{say(`${W} doesn't like that roll, and rerolls.`);await beat(1000)}if(dead())return;
+    p.tok=0}
+   let claim=ok,q=null;
+   if(!ok&&!open){if(me){const f=failCost(p,c);say(`You rolled ${rr}, but only you can see it. Come clean, or bluff?`);
+     claim=await tap(`Admit it (+${f})`,`Bluff (+${lieCost(p)} if caught)`)===1}else claim=botBluffs(p);if(dead())return}
+   if(claim&&!open){
+    if(me){say(`You claim the ${noun}. Your rivals look you over.`);await wait(fast?500:1200);q=shuffle(rivals(G,p)).find(x=>botDoubts(x,p,c))||null}
+    else{const h=G.ps[0],how=pick((Math.random()<.7)===ok?EASY:EDGY);
+     say(`"${c.text}? It's all true." ${W} needed ${n} or more, and ${how}.`);
+     if(!h.out){if(await tap('Let it go','Call the bluff'))q=h}else await beat(1400);
+     if(dead())return;if(!q)q=shuffle(rivals(G,p).filter(x=>x.bot)).find(x=>botDoubts(x,p,c))||null}
+    if(dead())return}
+   let won=false;
+   if(q){face(rr);const Q=who(q);
+    if(ok){keep(p,c);msg=`${Q} ${q.bot?'calls':'call'} a bluff, but the roll was ${rr}. ${W} ${V('keep','keeps')} the ${noun}.${hit(q,1)}`;won=true}
+    else note(p,'was caught bluffing'),msg=`${Q} ${q.bot?'calls':'call'} the bluff. The roll was ${rr}! The ${noun} is gone.${hit(p,lieCost(p))}`}
+   else if(claim){won=true;keep(p,c);msg=open?`It holds up! ${W} ${V('keep','keeps')} the ${noun}.`:me&&!ok?`Nobody calls it. The ${noun} is yours.`:`${me?'Nobody argues':'The claim stands'}. ${W} ${V('keep','keeps')} the ${noun}.`}
+   else msg=`The story falls apart.${hit(p,failCost(p,c))}`;
+   if(won){seats();const x=await investigate(p,c,ok,msg);if(dead())return;msg=me?x:`${msg} ${x}`}}
+  if(p.out&&!msg.includes('under arrest'))msg+=` ${W} ${V('are','is')} under arrest!`;if(p.free)msg+=` ${W} ${V('have','has')} a complete alibi!`;
+  const done=over(G),at=G.cur;seats();G.cur=(at+1)%G.ps.length;save();say(msg);
+  if(done){await tap('Go to the interrogation');if(dead())return;break}
+  if(me)await tap('Continue');else if(msg.includes('They ask:')&&!G.ps[0].out)await tap('Next');else await beat(1900);
+  if(dead())return}
+ // The interrogation: everyone learns their role. The Moll picks a side, then each suspect makes a statement. The Clean Cop gets a last chance to check someone.
+ const m=G.ps[0];
+ if(!G.told){const knew=sure(m)&&!(m.knows&&!TRUTH[m.truth][3]&&G.ps.length>4);G.told=true;for(const p of G.ps){p.badge=true;remember(p)}
+  G.cur=0;seats();truthCard(m);say(`${knew?'The police put you all in one room.':'Under the bright light, it all comes back.'} You're ${role(m)}, on the ${m.knows?'crooked':'honest'} side.`);save();await tap('Continue');if(dead())return}
+ if(!G.sides){for(const p of G.ps)if(p.truth===4){if(p.bot)p.flip=botFlip(G,G.ps.indexOf(p));else{truthCard(p);say("You're the Moll. Before anyone talks, pick a side. Nobody will know until the end.");p.flip=await tap('Stay crooked','Go straight')===1;if(dead())return}}G.sides=true;save()}
+ G.order=G.order||shuffle(G.ps.map((_,i)=>i));
+ for(const i of G.order){const p=G.ps[i];if(p.claim)continue;const me=!p.bot,W=who(p);G.cur=i;seats();
+  $('stage').innerHTML=`<div class="card">${fig(p.ch).replace('<svg','<svg class="talk"')}<div><h3>${me?'Your statement':cname(p)}</h3></div></div>`;
+  if(me){const o=others(G,p);
+   if(has(p,1)){say('Last chance to use your badge. Who do you check?');check(G,p,o[await tap(...o.map(j=>cname(G.ps[j])))]);if(dead())return;seats()}
+   const y=p.seen?` You checked ${cname(G.ps[p.seen.j])}: ${p.seen.side?'crooked':'honest'}.`:'';
+   say(`You're ${role(p)}.${y} Who do you say you are?`);const as=await tap('The Wrong Man','The Clean Cop',...(G.ps.length>4?['The Moll']:[]));if(dead())return;let c=null,cl=null;
+   if(as===1){say(`Who did you check? You can tell the truth or lie.${y}`);const x=await tap(...o.map(j=>cname(G.ps[j])),'Nobody');if(dead())return;
+    if(x<o.length){say(`And what did you find on ${cname(G.ps[o[x]])}?`);c={j:o[x],side:await tap('Honest','Crooked')};if(dead())return}}
+   if(p.inv.length){const u=p.inv.map((x,k)=>[x,k]);say('You may share one clue. Which do you talk about?');const z=u[await tap(...u.map(([x])=>`${x.film}: ${ASKS[x.t]}${x.v===null?' (made up)':''}`),'Share nothing')];if(dead())return;
+    if(z){const[x,k]=z;say(`${x.v===null?'You have no real clue here.':`The clue said the Culprit ${TRAIT[x.t][x.v]}.`} What do you tell them?`);cl={k,v:await tap(`${cap(TRAIT[x.t][0])}`,`${cap(TRAIT[x.t][1])}`)};if(dead())return}}
+   p.claim={as,say:c,clue:cl}}
+  else{if(has(p,1))botPower(G,p);say(`${W} leans into the light.`);await wait(fast?500:1100);if(dead())return;p.claim=botClaim(G,p)}
+  save();say(`${W} ${me?'say':'says'}: "${stmt(p)}"`);await tap(me?'Continue':'Next');if(dead())return}
+ settle();vote();scrollTo(0,0)}
+const stmt=p=>{const c=p.claim,y=c.say,q=c.clue&&p.inv[c.clue.k],n=y&&(G.ps[y.j].bot?cname(G.ps[y.j]):cname(G.ps[0]));
+ return`I'm ${['the Wrong Man','the Clean Cop','the Moll'][c.as]}.${c.as===1?(y?` I checked ${n}: ${y.side?'crooked':'honest'}.`:' I never got to check anyone.'):''} ${q?`${q.film} told me the Culprit ${TRAIT[q.t][c.clue.v]}.`:'I have no clue to share.'}`};
+function settle(){if(G.phase!=='play')return;G.phase='vote';G.votes=G.ps.map((p,i)=>i?botVote(G,i):null)}
+const cap=t=>t[0].toUpperCase()+t.slice(1);
+const record=p=>{const l=(k,h)=>{const a=p.rec.filter(x=>x.k===k);return a.length?`<p><b>${h}</b></p><ul class="rec">${a.map(x=>`<li>${cap(x.t)}</li>`).join('')}</ul>`:''};
+ return`<p><b>Statement:</b> "${stmt(p)}"</p><p><b>Looked into:</b> ${looks(p)||'nothing about the crime'}</p>${l(true,'After knowing their side')}${l(false,'Before that')}`};
+function vote(){show('end');save();const w=G.ps.find(p=>p.free),m=G.ps[0],c=m.seen&&G.ps[m.seen.j];
+ $('end').innerHTML=`<h2>Name the Culprit</h2><p>You're ${role(m)}. ${honestSide(m)?`${m.truth===4?'You went straight. ':''}Convict the Culprit, or the crooked side wins.`:m.truth===2?'Get anyone else convicted.':'Protect the Culprit, whoever that is. Get someone else convicted.'} ${c?`You checked ${cname(c)}: ${m.seen.side?'crooked':'honest'}. `:''}${w?`${who(w)} finished an alibi, so ${w.bot?'their':'your'} vote counts as one and a half.`:'Nobody finished an alibi.'}</p><div data-nb>${notebook()}</div>`+
+ G.ps.map((p,i)=>i?`<div class="sus">${fig(p.ch)}<div><h3>${cname(p)}</h3>${record(p)}<p>Suspicion: ${p.S}</p><div class="row"><button data-p="${i}" aria-pressed="${G.votes[0]===i}">${G.votes[0]===i?'Named':'Name as Culprit'}</button></div></div></div>`:'').join('')+
+ `<button class="gold" id="open" ${G.votes[0]===null?'disabled':''}>Open the envelopes</button><button id="drop" style="margin-top:10px">Leave this case</button>`}
+const mine=()=>honestWin(G,convict(G,G.votes))===honestSide(G.ps[0]);
+$('end').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.p){G.votes[0]=+b.dataset.p;vote();$('end').querySelector(`[data-p="${b.dataset.p}"]`).focus({preventScroll:true})}
+ else if(b.id==='open'){G.phase='reveal';stats.n++;stats.won+=+mine();store('alibi-teams',stats);reveal();scrollTo(0,0)}
+ else if(b.id==='drop')askQuit(true);
+ else if(b.id==='again'){setup(true);scrollTo(0,0)}};
+const how=p=>{const [a,b,c]=TR[p.ch];return`${p.bot?cname(p):'You'} ${CASES[G.crime][2]}, ${a?'lit a cigarette by the window':'touched nothing, not even the ashtray'}, and left ${b?'with a hat pulled low':'bareheaded in the rain'}. Everything was done with the ${c?'left':'right'} hand.`};
+// The truth about each statement, for the ending
+const fibs=p=>spoken(p).map(c=>{const x=p.inv.find(y=>y.film===c.film&&y.t===c.t);return x.v===null?`Made up a clue about ${['smoking','the hat','the hand'][c.t]}.`:x.v!==c.v?`Lied about ${['smoking','the hat','the hand'][c.t]}.`:TR[G.ps.find(q=>q.truth===2).ch][c.t]!==c.v?`Was fooled by ${c.film}.`:''}).filter(Boolean);
+function reveal(){show('end');save();const c=convict(G,G.votes),h=honestWin(G,c),x=G.ps[c.who],cul=G.ps.find(p=>p.truth===2),N=p=>p.bot?cname(p):'you',top=Math.max(...c.n),tied=c.n.filter(n=>n===top).length>1;
+ const t=h?'Justice is served':!x?'Hung jury':x.truth===3?'Wrong crook':x.truth===4?'Wrong crook':'The wrong man';
+ const d=!x?`The vote was tied and nobody was convicted. The Culprit was ${N(cul)}.`:h?`The jury convicted ${N(x)}, the real Culprit.`:`The jury convicted ${N(x)}, ${role(x)}. The Culprit was ${N(cul)} all along.`;
+ $('end').innerHTML=`<h2>${mine()?'You win':'You lose'}: ${t.toLowerCase()}</h2><p>${d}${tied&&x?' The vote was tied, so the higher Suspicion decided it.':''} <b>The ${h?'honest':'crooked'} side wins.</b></p><section class="nb" style="margin-top:18px"><h2>How it happened</h2><p>${how(cul)}</p></section>`+
+ G.ps.map((p,i)=>{const from=G.ps.filter((_,k)=>G.votes[k]===i).map(v=>who(v)+(v.free?' (1.5)':''));
+  return`<div class="sus ${honestSide(p)?'':'g'}">${fig(p.ch)}<div><h3>${p.bot?cname(p):`You, ${cname(p)}`}</h3><p><b class="${honestSide(p)?'ok':'no'}">${TRUTH[p.truth][1]}</b></p>${p.truth===4?`<p>${p.flip?'Went straight and joined the honest side.':'Stayed crooked.'}</p>`:''}${p.claim?`<p>Said: "${stmt(p)}"</p>`:''}${[...new Set(fibs(p))].map(t=>`<p><b>${t}</b></p>`).join('')}<p>Named ${N(G.ps[G.votes[i]])} as the Culprit.</p><p class="score">${from.length?`Votes against: ${from.join(', ')}`:'No votes against'}${c.who===i?'. Convicted.':''}</p></div></div>`}).join('')+'<button class="gold" id="again">New case</button>'}
+
+const boot=d=>{stats=store('alibi-teams')||stats;const s=d&&d.G?d:store('alibi-game');
+ try{if(s?.G&&s.G.v===4){G=s.G;fast=!!s.fast;({setup:()=>setup(),play,vote,reveal})[G.phase]();return}}catch{}setup(true)};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>saved?JSON.parse(saved):{});
+if(hot?.ready)hot.ready(boot);else boot(hot?.data);
+}
+</script></body></html>
