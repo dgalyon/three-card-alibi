@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Three Card Alibi</title>
-<meta name="claude:search" content="A two-player noir bluffing card game: one suspect against one investigator. The suspect lays down real and fake alibis face down and needs a place, a witness and evidence to go free; the investigator checks, raids and steals cards to catch two lies before dawn. Play either side against a bot, or pass one phone between two people with a blank screen between turns. Flat red-orange, black and paper cut-out shapes in a mid-century film title style.">
+<meta name="claude:search" content="A two-player noir bluffing card game: one suspect against one investigator. The suspect lays down real and fake alibis face down and needs a place, a witness and evidence to go free; the investigator checks alibis and plays clues to connect the same three to the crime, or catches two lies before dawn. Play either side against a bot, or pass one phone between two people with a blank screen between turns. Flat red-orange, black and paper cut-out shapes in a mid-century film title style.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Londrina+Solid:wght@400;900&family=Work+Sans:wght@400;600;700&display=swap">
 <style>
@@ -37,20 +37,21 @@ details{border-top:3px solid var(--ink);margin:20px 0 30px;padding-top:6px}summa
 <button class="gold" id="go">Deal the cards</button><p id="stats" style="font-weight:600"></p>
 <details><summary>How to play</summary><p><b>On your turn:</b> draw 2 cards, then play 1. If you don't like your hand, throw it in and draw a new one instead.</p>
 <h3 style="margin-top:14px">The suspect</h3><ul><li>You need 3 alibis on the table: a Place, a Witness and Evidence. They go face down, so your rival sees the type but not whether it's real.</li><li>Once all 3 are down, they must survive the investigator's next turn. Then you walk free.</li><li>There are more fakes than real alibis in your deck, so you'll have to lie.</li><li>You can play over a face-down alibi of the same type, to swap out a fake before it's caught.</li></ul>
-<h3>The investigator</h3><ul><li>Catch 2 lies to make the arrest, or hold out until dawn, after turn 9.</li><li>A Check turns an alibi over. A fake is thrown out and counts as a lie. A real one is proven and stays up.</li><li>Only Buried Evidence can get rid of a proven alibi, so save one for the end.</li></ul>
+<h3>The investigator</h3><ul><li>Connect a Place, a Witness and Evidence to the crime. Once all 3 are connected, they must survive the suspect's next turn. Then you make the arrest.</li><li>A Clue connects its type. So does catching a lie of that type.</li><li>You also win by catching 2 lies, or by holding out until dawn, after turn 9.</li><li>A Check turns an alibi over. A fake is thrown out and counts as a lie. A real one is proven, stays up, and cuts off your connection of that type.</li><li>Only Buried Evidence can get rid of a proven alibi, so save one for the end.</li></ul>
 <h3>Special cards</h3><ul id="special"></ul></details></div></main>
 
 <style>
 body.on{overflow:hidden}body.on,#play:not([hidden]){height:100%}
-#play{display:flex;flex-direction:column;gap:8px;padding-block:8px 10px;overflow-y:auto}
+#play{display:flex;flex-direction:column;gap:7px;padding-block:6px 8px;overflow-y:auto}
 .bar{display:flex;gap:8px;align-items:center;justify-content:space-between;font-weight:700;font-size:15px}.bar button{font-size:16px;min-height:44px;padding:7px 13px}
 .foe{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:11px;align-items:center;background:var(--paper);clip-path:polygon(0 0,100% 3%,99% 100%,1% 97%);padding-right:14px}.foe svg{width:62px;height:62px;background:var(--c1)}.foe h3{font-size:20px}.foe>div:nth-child(2){padding-block:5px}.foe p{font-size:13px;line-height:1.25}.foe .n{text-align:center;font-weight:700;font-size:13px}.foe .n b{display:block;font:900 26px/1 "Londrina Solid",sans-serif}
 #slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.warn{background:var(--gold)!important;color:var(--ink)!important}
-.slot{font:inherit;font-size:13px;line-height:1.12;font-weight:600;min-height:104px;padding:0;background:none;color:var(--ink);clip-path:none;border:3px dashed var(--ink);display:flex;flex-direction:column;align-items:stretch;overflow:hidden;text-align:center}
-.slot.f{border-style:solid;background:var(--h)}.slot .pic{height:54px;display:grid;place-items:center;background:var(--ink);color:var(--paper);font:900 34px/1 "Londrina Solid",sans-serif}.slot.see .pic{background:none}.slot .pic svg{width:44px;height:44px}.slot span{display:block;padding:3px 1px 0}.slot i{font-style:normal;display:block;font-size:13px;background:var(--ink);color:var(--paper);margin-top:auto;padding:2px 0}.slot.up i{background:var(--paper);color:var(--ink)}
+.slot{font:inherit;font-size:13px;line-height:1.12;font-weight:600;min-height:92px;padding:0;background:none;color:var(--ink);clip-path:none;border:3px dashed var(--ink);display:flex;flex-direction:column;align-items:stretch;overflow:hidden;text-align:center}
+.slot.f{border-style:solid;background:var(--h)}.slot .pic{height:44px;display:grid;place-items:center;background:var(--ink);color:var(--paper);font:900 34px/1 "Londrina Solid",sans-serif}.slot.see .pic{background:none}.slot .pic svg{width:44px;height:44px}.slot span{display:block;padding:3px 1px 0}.slot i{font-style:normal;display:block;font-size:13px;background:var(--ink);color:var(--paper);margin-top:auto;padding:2px 0}.slot.up i{background:var(--paper);color:var(--ink)}
 .slot.hit{outline:4px solid var(--gold);outline-offset:-1px;animation:pulse 1s infinite alternate}@keyframes pulse{to{outline-color:var(--paper)}}.slot:disabled{cursor:default}
 .marks{display:flex;gap:6px;align-items:center;font-weight:700;font-size:14px;flex-wrap:wrap}.marks b{width:26px;height:26px;border:3px solid var(--ink);display:inline-grid;place-items:center;font:900 20px/1 "Londrina Solid",sans-serif}.marks b.f{background:var(--ink);color:var(--paper)}.marks em{font-style:normal;background:var(--ink);color:var(--paper);padding:3px 8px;font-size:13px}
-#stage{flex:1 1 170px;min-height:158px;background:var(--ink);color:var(--paper);clip-path:polygon(0 2%,100% 0,99% 98%,1% 100%);display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;padding:14px 18px 14px 16px}
+#case{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.cl{font:700 13px/1.1 "Work Sans",sans-serif;min-height:40px;padding:2px 4px;display:grid;place-items:center;text-align:center;background:none;color:var(--ink);clip-path:none;border:2px dashed var(--ink)}.cl.on{background:var(--ink);color:var(--paper);border-style:solid}.cl.cut{border-style:solid;text-decoration:line-through}.cl.hit{outline:4px solid var(--gold);animation:pulse 1s infinite alternate}.cl:disabled{cursor:default}
+#stage{flex:1 1 150px;min-height:146px;background:var(--ink);color:var(--paper);clip-path:polygon(0 2%,100% 0,99% 98%,1% 100%);display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;padding:9px 18px 9px 16px}
 #stage.txt{grid-template-columns:minmax(0,1fr)}#say{font-weight:600;font-size:16px;line-height:1.35}#say p+p{margin-top:7px}#pics{display:flex;gap:6px}#stage.txt #pics{display:none}
 .big{width:98px;background:var(--paper);color:var(--ink);clip-path:polygon(1% 0,100% 2%,98% 100%,0 98%);animation:deal .35s cubic-bezier(.2,.9,.3,1.1)}.big svg{width:100%;height:64px;background:var(--h)}.big div{padding:6px 8px 9px}.big h3{font-size:16px}.big small{display:inline-block;font-size:13px;font-weight:700;margin-top:3px}.big .lie{background:var(--ink);color:var(--paper);padding:1px 6px}
 .big.back{height:140px;background:var(--red);display:grid;place-items:center}.big.back svg{background:none;height:64px;width:64px}
@@ -63,10 +64,10 @@ body.on{overflow:hidden}body.on,#play:not([hidden]){height:100%}
 #pass{position:fixed;inset:0;z-index:9;background:#000;color:#f6eddb;display:grid;place-content:center;justify-items:center;text-align:center;gap:14px;padding:24px}#pass h2{font-size:40px}#pass p{font-size:17px;max-width:22em}
 #ask{position:fixed;inset:0;z-index:8;background:#15110fcc;display:grid;place-items:center;padding:16px}#ask>div{background:var(--paper);padding:22px;max-width:480px;max-height:88vh;overflow-y:auto}#ask h2{font-size:29px;margin-bottom:8px}#ask h3{font-size:20px;margin-top:12px}#ask li{margin:5px 0}#ask ul{padding-left:18px;margin:4px 0}#ask button{width:100%;margin-top:9px}
 #end{padding-block:24px 34px}#end h1{font-size:clamp(42px,12vw,70px)}#end .cards{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}#end .big{animation:none}#end .foe{margin-top:10px;padding:0 14px 0 0}#end button{width:100%;margin-top:10px}
-@media(max-height:700px){.me{display:none}.slot{min-height:92px}.slot .pic{height:44px}#stage{min-height:140px;padding-block:9px}.hc,#hand{min-height:100px}.big svg{height:46px}}
+@media(max-height:790px){.me{display:none}.slot{min-height:84px}.slot .pic{height:36px}.slot .pic svg{width:36px;height:36px}#stage{min-height:128px;padding-block:6px}.hc,#hand{min-height:98px}.foe p{font-size:13px;line-height:1.15}.cl{min-height:34px}#play{gap:5px}.big svg{height:46px}}
 </style>
 <main id="play" class="wrap" hidden><div class="bar"><button id="quit">New game</button><span id="clock"></span><button id="rules">Cards</button></div>
-<div class="foe" id="foe"></div><div class="marks" id="marks"></div><div id="slots"></div><div id="stage"><div id="pics"></div><div id="say" aria-live="polite"></div></div><div id="act"></div><div id="hand"></div><p class="me" id="me"></p></main>
+<div class="foe" id="foe"></div><div class="marks" id="marks"></div><div id="slots"></div><div id="case"></div><div id="stage"><div id="pics"></div><div id="say" aria-live="polite"></div></div><div id="act"></div><div id="hand"></div><p class="me" id="me"></p></main>
 <main id="end" class="wrap" hidden></main>
 <div id="pass" hidden><h2 id="pass-t"></h2><p id="pass-p"></p><button class="gold" id="pass-go">I have the phone</button></div>
 <div id="ask" role="dialog" aria-modal="true" hidden><div></div></div>
@@ -79,17 +80,19 @@ const fig=c=>`<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMax meet" ari
 const HUE=[Y,'#6eb0de','#93c47d'],WILD={
 fixer:['The Fixer','One face-down alibi can\'t be checked or thrown out.','#f2a0ae'],
 feet:['Cold Feet','Take back one of your face-down alibis, then play another card.','#7fc9c0'],
-sleight:['Sleight of Hand','Your rival loses a random card.','#cdb8ee'],
+evade:['Evade','The next Eyewitness, Interrogate or Shakedown against you fails.','#e8c39e'],
+sleight:['Sleight of Hand','Your rival loses a random card, or a Clue from the case.','#cdb8ee'],
 lawyer:['The Lawyer','The next Check or Raid against you fails.','#f6eddb'],
 check:['Check','Turn over a face-down alibi. If it\'s a fake, you\'ve caught a lie.',Y],
 peek:['Eyewitness','Look at a face-down alibi in secret. It stays face down.','#6eb0de'],
 lean:['Interrogate','See 2 random cards from the suspect\'s hand.','#cdb8ee'],
 shake:['Shakedown','The suspect loses a random card.','#93c47d'],
+clue:['Clue','Connect its Place, Witness or Evidence to the crime, unless an alibi of that type is proven.',Y],
 bury:['Buried Evidence','Throw out an alibi that has been proven real.','#d9b48a'],
 raid:['Raid','Check every face-down alibi at once.','#e98a6b']};
-const isA=c=>alibi(c),film2=c=>FILMS[Math.floor(c.f/3)],title=c=>isA(c)?film2(c)[2+c.t]:WILD[c.k][0],hue=c=>isA(c)?HUE[c.t]:WILD[c.k][2];
-const pic=c=>{const h=hue(c);return`<svg viewBox="-20 -6 140 112" style="--h:${h}" aria-hidden="true"><g fill="${K}">${ART[isA(c)?film2(c)[1]:c.k].replaceAll('class="b"',`fill="${h}"`).replaceAll('class="c"',`fill="${R}"`)}</g></svg>`};
-const tag=c=>isA(c)?`<small class="${c.k==='fake'?'lie':''}">${TYPES[c.t]}, ${c.k}</small>`:'';
+const isA=c=>alibi(c),film2=c=>FILMS[Math.floor(c.f/3)],title=c=>isA(c)?film2(c)[2+c.t]:c.k==='clue'&&c.t>=0?CLUES[c.t]:WILD[c.k][0],hue=c=>isA(c)||c.k==='clue'?HUE[c.t]:WILD[c.k][2];
+const pic=c=>{const h=hue(c);return`<svg viewBox="-20 -6 140 112" style="--h:${h}" aria-hidden="true"><g fill="${K}">${ART[isA(c)?film2(c)[1]:c.k==='clue'?'clue'+c.t:c.k].replaceAll('class="b"',`fill="${h}"`).replaceAll('class="c"',`fill="${R}"`)}</g></svg>`};
+const tag=c=>isA(c)?`<small class="${c.k==='fake'?'lie':''}">${TYPES[c.t]}, ${c.k}</small>`:c.k==='clue'?`<small>${TYPES[c.t]} clue</small>`:'';
 const big=c=>`<div class="big" style="--h:${hue(c)}">${pic(c)}<div><h3>${title(c)}</h3>${tag(c)}</div></div>`;
 const back='<div class="big back"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="'+K+'">'+ART.hat.replace('class="c"',`fill="${P}"`)+'</g></svg></div>';
 const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch{return null}};
@@ -118,21 +121,22 @@ const say=(t,pics='')=>{$('pics').innerHTML=pics;const n=$('pics').children.leng
 function table(){const v=viewer(),o=foe(v),me=G[v],f=G[o];
  $('clock').textContent=`Turn ${G.round} of ${dawn(G)}`;
  $('foe').innerHTML=`${fig(f.ch)}<div><h3>${name(o)}</h3><p>${info(o,f.ch)[1]} <b>But:</b> ${info(o,f.ch)[2]}</p></div><div class="n"><b>${f.hand.length}</b>${f.hand.length===1?'card':'cards'}</div>`;
- $('marks').innerHTML=`Lies caught: ${Array.from({length:LIES},(_,i)=>`<b class="${i<G.s.lies?'f':''}">${i<G.s.lies?'X':''}</b>`).join('')}${G.s.lawyer?'<em>Lawyer hired</em>':''}${full(G)?`<em class="warn">${v==='s'?'Survive one more turn':'Last chance to break it'}</em>`:''}${G.s.pass?'<em>First lie is free</em>':''}`;
+ $('marks').innerHTML=`Lies caught: ${Array.from({length:LIES},(_,i)=>`<b class="${i<G.s.lies?'f':''}">${i<G.s.lies?'X':''}</b>`).join('')}${G.s.lawyer?'<em>Lawyer</em>':''}${G.s.evade?'<em>Evading</em>':''}${closed(G)?`<em class="warn">${v==='s'?'Break the case now':'Case complete'}</em>`:''}${full(G)?`<em class="warn">${v==='s'?'Survive 1 more turn':'Last chance'}</em>`:''}${G.s.pass?'<em>1st lie free</em>':''}`;
  $('slots').innerHTML=TYPES.map((n,i)=>{const x=G.s.table[i];if(!x)return`<div class="slot"><span style="margin:auto;font-size:15px">${n}<br>needed</span></div>`;
   const see=x.up||v==='s'||x.peek,c=x.c,hot=aim&&aim.list.includes(i);
   return`<button class="slot f ${see?'see':''} ${x.up?'up':''} ${hot?'hit':''}" data-i="${i}" ${hot?'':'disabled'} style="--h:${HUE[c.t]}" aria-label="${TYPES[c.t]}, ${see?title(c)+', '+(x.up?'proven real':c.k):'face down'}"><div class="pic">${see?pic(c):'?'}</div><span>${see?title(c):TYPES[c.t]}</span><i>${x.lock&&v==='c'&&!x.peek?'Fixed':x.up?'Proven':see?(c.k==='fake'?'Fake':'Real')+(x.lock?', fixed':x.peek&&v==='s'?', seen':''):'Face down'}</i></button>`}).join('');
+ $('case').innerHTML=TYPES.map((n,i)=>{const x=G.c.case[i],cut=G.s.table[i]?.up,hot=aim?.clues?.includes(i);return`<button class="cl ${x?'on':cut?'cut':''} ${hot?'hit':''}" data-i="${i}" ${hot?'':'disabled'} aria-label="Case, ${n}: ${x?(x.lie?'caught lying':CLUES[i]):cut?'cut off':'not connected'}">${x?(x.lie?'Caught lying':CLUES[i]):cut?`${n} clue`:'No clue yet'}</button>`}).join('');
  $('hand').className=me.hand.length>5?'many':'';const mine=human(G.turn)&&step==='play';
- $('hand').innerHTML=me.hand.map(c=>`<button class="hc ${sel===c.u||(aim&&aim.pick===c.u)?'sel':''}" data-u="${c.u}" aria-disabled="${!mine}" style="--h:${hue(c)}" aria-label="${title(c)}${isA(c)?`, ${TYPES[c.t]}, ${c.k}`:''}">${pic(c)}<span>${title(c)}</span>${isA(c)?`<i class="${c.k==='fake'?'lie':''}">${c.k==='fake'?'Fake':'Real'}</i>`:''}</button>`).join('');
+ $('hand').innerHTML=me.hand.map(c=>`<button class="hc ${sel===c.u||(aim&&aim.pick===c.u)?'sel':''}" data-u="${c.u}" aria-disabled="${!mine}" style="--h:${hue(c)}" aria-label="${title(c)}${isA(c)?`, ${TYPES[c.t]}, ${c.k}`:c.k==='clue'?`, ${TYPES[c.t]} clue`:''}">${pic(c)}<span>${title(c)}</span>${isA(c)?`<i class="${c.k==='fake'?'lie':''}">${c.k==='fake'?'Fake':'Real'}</i>`:c.k==='clue'?`<i>${TYPES[c.t]}</i>`:''}</button>`).join('');
  $('me').innerHTML=`<b>You're ${name(v)}.</b> ${info(v,me.ch)[1]} ${info(v,me.ch)[2]}`}
 const acts=(...b)=>{$('act').innerHTML=b.map(([t],i)=>`<button data-i="${i}" class="${i?'':'gold'}">${t}</button>`).join('');$('act').onclick=e=>{const x=e.target.closest('button');if(x)b[+x.dataset.i][1]()}};
 
 // ---- Turns
 function begin(){sel=aim=null;if(G.over)return finish();const w=G.turn;save();
- if(U.mode==='pass'){$('pass-t').textContent=`Pass the phone to ${name(w)}`;$('pass-p').textContent=w==='s'?'The suspect plays next. No peeking, Investigator.':'The investigator plays next. No peeking, Suspect.';$('pass').hidden=false;for(const i of['slots','hand','foe','marks','me','act'])$(i).innerHTML='';say('');$('pass-go').focus();$('pass-go').onclick=()=>{$('pass').hidden=true;mine()};return}
+ if(U.mode==='pass'){$('pass-t').textContent=`Pass the phone to ${name(w)}`;$('pass-p').textContent=w==='s'?'The suspect plays next. No peeking, Investigator.':'The investigator plays next. No peeking, Suspect.';$('pass').hidden=false;for(const i of['slots','case','hand','foe','marks','me','act'])$(i).innerHTML='';say('');$('pass-go').focus();$('pass-go').onclick=()=>{$('pass').hidden=true;mine()};return}
  human(w)?mine():bot()}
 function mine(){const w=G.turn;table();if(step==='play')return choose();if(step==='done')return done([]);
- const n=news.length?news.map(x=>x[0]):[w==='s'?'The police have picked you up. Build an alibi, one card at a time.':'You have a suspect and a hunch. Catch 2 lies before dawn.'];
+ const n=news.length?news.map(x=>x[0]):[w==='s'?'The police have picked you up. Build an alibi, one card at a time.':'You have a suspect and a hunch. Connect the case, or catch 2 lies, before dawn.'];
  say(n,news.map(x=>x[1]).filter(Boolean).slice(-1)[0]||'');
  acts([G[w].hand.length>=limit(G,w)?'Your hand is full. Go on':'Draw 2 cards',()=>{const got=draw(G,w,DRAW);news=[];
   step='play';save();table();if(got[0]){say([`You drew ${list(got)}.`,'Tap a card to play it.'],got.map(big).join(''));low()}else choose()}])}
@@ -141,24 +145,29 @@ const choose=()=>{sel=aim=null;table();say('Tap a card to play it.');low()};
 $('hand').onclick=e=>{const b=e.target.closest('button');if(!b||step!=='play'||!human(G.turn))return;const c=G[G.turn].hand.find(c=>c.u===+b.dataset.u);if(!c)return;
  pick(c)};
 function pick(c){sel=c.u;aim=null;const ok=canPlay(G,c),cancel=['Back',choose];
- const why=isA(c)?`Your ${TYPES[c.t]} is already ${G.s.table[c.t]?.up?'proven':'fixed'}, so you don't need this one.`:c.k==='lawyer'?'You already have a Lawyer.':c.k==='lean'||c.k==='shake'?(G.s.ch==='lonely'?'It never works on The Lonely Man.':'The suspect has no cards.'):c.k==='sleight'?'Your rival has no cards.':c.k==='bury'?'Nothing has been proven yet.':G.s.table.some(x=>x&&x.lock&&!x.up)?'The only face-down alibi has been fixed.':'There\'s nothing face down to use it on.';
+ const why=isA(c)?`Your ${TYPES[c.t]} is already ${G.s.table[c.t]?.up?'proven':'fixed'}, so you don't need this one.`:c.k==='lawyer'?'You already have a Lawyer.':c.k==='evade'?'You\'re already evading.':c.k==='clue'?(G.c.case[c.t]?`${TYPES[c.t]} is already connected.`:`Their ${TYPES[c.t]} is proven real, so this leads nowhere.`):c.k==='lean'||c.k==='shake'?(G.s.ch==='lonely'?'It never works on The Lonely Man.':'The suspect has no cards.'):c.k==='sleight'?'Your rival has no cards.':c.k==='bury'?'Nothing has been proven yet.':G.s.table.some(x=>x&&x.lock&&!x.up)?'The only face-down alibi has been fixed.':'There\'s nothing face down to use it on.';
  if(!ok){table();say([`<b>${title(c)}</b>`,isA(c)?'':WILD[c.k][1],why].filter(Boolean),big(c));return acts(cancel)}
  if(isA(c)){const o=G.s.table[c.t];table();say([c.k==='real'?'A real alibi. It holds up if they check it.':'A fake. If they check it, that\'s a lie.',o?`It replaces ${title(o.c)}, ${o.c.k==='fake'?'a fake':'which is real'}.`:'Your rival will only see the type.'],big(c));return acts([`Play it face down`,()=>go(c.u)],cancel)}
  if(['fixer','feet','check','peek','bury'].includes(c.k)){aim={k:c.k,list:targets(G,c.k)};table();say([WILD[c.k][1],'Tap an alibi on the table.'],big(c));return acts(cancel)}
- table();say(WILD[c.k][1],big(c));acts([`Play ${title(c)}`,()=>go(c.u)],cancel)}
+ if(c.k==='sleight'&&clues(G).length){aim={k:c.k,list:[],clues:clues(G)};table();say([WILD[c.k][1],'Tap a Clue under the alibis to steal it.'],big(c));return acts(...(G.c.hand.length?[['Take a random card',()=>go(c.u)]]:[]),cancel)}
+ table();say(c.k==='clue'?`Connects the ${TYPES[c.t]} to the crime. If their ${TYPES[c.t]} is proven real, you lose it.`:WILD[c.k][1],big(c));acts([`Play ${title(c)}`,()=>go(c.u)],cancel)}
 $('slots').onclick=e=>{const b=e.target.closest('button');if(!b||!aim)return;const i=+b.dataset.i;if(!aim.list.includes(i))return;
  go(sel,i)};
+$('case').onclick=e=>{const b=e.target.closest('button');if(b&&aim?.clues?.includes(+b.dataset.i))go(sel,+b.dataset.i)};
 const list=a=>{const x=a.map(c=>`<b>${title(c)}</b>`);return x.length>2?x.slice(0,-1).join(', ')+' and '+x.at(-1):x.join(' and ')};
 // What the player who acted sees, and what the other one hears: [text, picture]
 function told(r,w){const n=name(w),t=r.c&&isA(r.c)?TYPES[r.c.t]:'',slot=r.at!==undefined?`${w==='s'?'the':'your'} ${TYPES[r.at]}`:'';
- switch(r.k){case'real':case'fake':{const a=t==='Evidence'?'':'a ';return r.old?[[`Your new ${t} goes face down.`,back],[`${n} replaced the <b>${t}</b> with another face-down card.`,back]]:[[`Your ${t} goes face down.`,back],[`${n} played ${a}<b>${t}</b> face down.`,back]]}
+ if(r.blocked&&['peek','lean','shake'].includes(r.k))return[['The suspect evades you. It fails.',big(r.c)],[`${n} tried <b>${title(r.c)}</b>, but you evaded it.`,big(r.c)]];
+ switch(r.k){case'clue':return[[`The ${TYPES[r.c.t]} is connected to the crime.`,big(r.c)],[`${n} found a <b>${title(r.c)}</b>. The ${TYPES[r.c.t]} is connected to the crime.`,big(r.c)]];
+ case'evade':return[['You\'re keeping your head down.',big(r.c)],[`${n} will <b>Evade</b> your next Eyewitness, Interrogate or Shakedown.`,big(r.c)]];
+ case'real':case'fake':{const a=t==='Evidence'?'':'a ';return r.old?[[`Your new ${t} goes face down.`,back],[`${n} replaced the <b>${t}</b> with another face-down card.`,back]]:[[`Your ${t} goes face down.`,back],[`${n} played ${a}<b>${t}</b> face down.`,back]]}
  case'fixer':return[[`${TYPES[r.at]} is fixed. Nobody can touch it now.`,big(r.c)],[`${n} called <b>The Fixer</b>. The ${TYPES[r.at]} can't be checked or thrown out.`,big(r.c)]];
  case'feet':return[[`You take back ${list([r.gone])}. ${r.gone.k==='fake'?'It\'s a fake':'It\'s real'}.`,big(r.gone)],[`${n} got <b>Cold Feet</b> and took back the ${TYPES[r.at]}. Was it a lie?`,big(r.c)]];
- case'sleight':return[[`${name('c')} lost ${list(r.took)}.`,r.took.map(big).join('')],[`${n} used <b>Sleight of Hand</b>. You lost ${list(r.took)}.`,r.took.map(big).join('')]];
+ case'sleight':{const a=[...(r.clue?[r.clue]:[]),...r.took],p=a.map(big).join(''),x=r.clue?` The ${TYPES[r.at]} is no longer connected.`:'';return[[`${name('c')} lost ${list(a)}.${x}`,p],[`${n} used <b>Sleight of Hand</b>. You lost ${list(a)}.${x}`,p]]}
  case'lawyer':return[['Your lawyer is on the way. The next Check fails.',big(r.c)],[`${n} hired <b>The Lawyer</b>. Your next Check will fail.`,big(r.c)]];
  case'check':case'raid':{const what=r.k==='raid'?'raided everything face down':`checked ${slot}`;if(r.blocked)return[['The Lawyer steps in. It fails, and the Lawyer is gone.',big(r.c)],[`${n} ${what}, but your Lawyer stopped it.`,big(r.c)]];
-  const f=r.fakes||[],g=r.reals||[],p=[...f,...g].map(big).join(''),is=a=>a.length>1?'are':'is',x=r.charmed?' The first lie is free.':'';
-  return[[[f.length?`<b>Caught in a lie!</b> ${list(f)} ${is(f)} fake.${x}`:'',g.length?`${list(g)} ${is(g)} real, and proven.`:'',r.drew?.length?`You draw ${list(r.drew)}.`:'',r.lost?.length?`You lose ${list(r.lost)}.`:''].filter(Boolean).join(' '),p],[`${n} ${what}. ${f.length?`<b>Caught in a lie!</b> ${list(f)} ${is(f)} gone.${x} `:''}${g.length?`${list(g)} held up, and ${is(g)} proven.`:''}`,p]]}
+  const f=r.fakes||[],g=r.reals||[],p=[...f,...g].map(big).join(''),is=a=>a.length>1?'are':'is',x=(r.charmed?' The first lie is free.':'')+(r.linked?` ${r.linked.map(t=>TYPES[t]).join(' and ')} connected.`:''),y=r.cut?` ${r.cut.map(t=>TYPES[t]).join(' and ')} cut off from the case.`:'';
+  return[[[f.length?`<b>Caught in a lie!</b> ${list(f)} ${is(f)} fake.${x}`:'',g.length?`${list(g)} ${is(g)} real, and proven.${y}`:'',r.drew?.length?`You draw ${list(r.drew)}.`:'',r.lost?.length?`You lose ${list(r.lost)}.`:''].filter(Boolean).join(' '),p],[`${n} ${what}. ${f.length?`<b>Caught in a lie!</b> ${list(f)} ${is(f)} gone.${x} `:''}${g.length?`${list(g)} held up, and ${is(g)} proven.${y}`:''}`,p]]}
  case'peek':return[[`${r.saw.k==='fake'?'<b>It\'s a fake.</b>':'It\'s real.'} Only you know.`,big(r.saw)],[`An <b>Eyewitness</b> looked at ${slot}. ${n} knows what it is.`,big(r.c)]];
  case'lean':return[[r.hand.length?`${name('s')} was holding ${list(r.hand)}${r.hand.some(isA)?`. ${r.hand.filter(isA).map(c=>`${title(c)} is ${c.k==='fake'?'a fake':'real'}`).join('. ')}`:''}.`:'Nothing.',r.hand.length<3?r.hand.map(big).join(''):''],[`${n} played <b>Interrogate</b> and saw ${list(r.hand)}.`,big(r.c)]];
  case'shake':return[[`${name('s')} lost ${list(r.took)}.`,r.took.length<3?r.took.map(big).join(''):''],[`${n} played <b>Shakedown</b>. You lost ${list(r.took)}.`,r.took.map(big).join('')]];
@@ -174,7 +183,7 @@ async function bot(){const w=G.turn,id=++tick;table();$('act').innerHTML='';say(
  step='draw';if(!G.over)nextTurn(G);save();if(G.over){table();say(news.map(x=>x[0]),news.at(-1)?.[1]||'');return acts(['See the verdict',finish])}begin()}
 
 // ---- Verdict
-const WHY={alibi:['Case dismissed','A place, a witness and evidence, and nobody could break it.'],lies:['Caught in a lie','Two lies were two too many.'],dawn:['Dawn breaks','The night ran out before the alibi was finished.']};
+const WHY={alibi:['Case dismissed','A place, a witness and evidence, and nobody could break it.'],case:['Case closed','A place, a witness and evidence all point to the suspect.'],lies:['Caught in a lie','Two lies were two too many.'],dawn:['Dawn breaks','The night ran out before the alibi was finished.']};
 function finish(){step='over';const o=G.over,win=U.mode==='bot'?o.win===U.side:null;if(!o.counted){o.counted=true;if(U.mode==='bot'){stats.n=(stats.n||0)+1;stats.w=(stats.w||0)+ +win;store('duel-stats',stats)}}save();show('end');
  $('end').innerHTML=`<h1>${WHY[o.why][0]}</h1><p style="font-size:17px;margin-top:6px"><b>${win===null?`${name(o.win)} wins.`:win?'You win.':`You lose. ${name(o.win)} wins.`}</b> ${WHY[o.why][1]}</p>
  ${full(G)||G.s.table.some(Boolean)?`<h2 style="font-size:26px;margin-top:20px">The alibi, turned over</h2><div class="cards">${G.s.table.filter(Boolean).map(x=>big(x.c)).join('')}</div>`:''}${['s','c'].map(w=>`<div class="foe">${fig(G[w].ch)}<div><h3>${name(w)}</h3><p>${w==='s'?'Suspect':'Investigator'}${U.mode==='bot'?(w===U.side?', you':', the bot'):''}</p></div><b>${o.win===w?'Winner':''}</b></div>`).join('')}
@@ -184,13 +193,13 @@ $('end').onclick=e=>{const x=e.target.closest('button')?.dataset.x;if(!x)return;
 // ---- Dialogs
 let from=null;const shut=()=>{$('ask').hidden=true;from?.focus?.({preventScroll:true})};
 const dialog=h=>{from=document.activeElement;$('ask').firstElementChild.innerHTML=h;$('ask').hidden=false;$('ask').querySelector('button').focus()};
-$('rules').onclick=()=>{const v=viewer(),D=w=>`<h3>${w==='s'?'Suspect':'Investigator'}</h3><ul>${w==='s'?'<li><b>Real alibi:</b> holds up when checked.</li><li><b>Fake alibi:</b> counts as a lie if it\'s checked.</li>':''}${Object.keys(w==='s'?SDECK:CDECK).map(k=>`<li><b>${WILD[k][0]}:</b> ${WILD[k][1]}</li>`).join('')}</ul>`;
- dialog(`<h2>The cards</h2><p>The suspect needs a Place, a Witness and Evidence that survive one more turn. The investigator needs 2 lies, or dawn.</p>${D(v)}${D(foe(v))}<button data-x="no" class="gold">Back to the game</button>`)};
+$('rules').onclick=()=>{const v=viewer(),D=w=>`<h3>${w==='s'?'Suspect':'Investigator'}</h3><ul>${w==='s'?'<li><b>Real alibi:</b> holds up when checked.</li><li><b>Fake alibi:</b> counts as a lie if it\'s checked, and connects that type.</li>':''}${Object.keys(w==='s'?SDECK:CDECK).map(k=>`<li><b>${WILD[k][0]}:</b> ${WILD[k][1]}</li>`).join('')}</ul>`;
+ dialog(`<h2>The cards</h2><p>The suspect needs a Place, a Witness and Evidence that survive one more turn. The investigator needs all three connected for one more turn, 2 lies, or dawn.</p>${D(v)}${D(foe(v))}<button data-x="no" class="gold">Back to the game</button>`)};
 $('quit').onclick=()=>dialog('<h2>Leave this game?</h2><p>It won\'t count as a win or a loss.</p><button data-x="no" class="gold">Keep playing</button><button data-x="yes">Start a new game</button>');
 $('ask').onclick=e=>{const x=e.target.closest('button')?.dataset.x;if(x==='no')shut();if(x==='yes'){$('ask').hidden=true;tick++;G=null;setup()}};
 document.addEventListener('keydown',e=>{if($('ask').hidden)return;if(e.key==='Escape')shut();if(e.key==='Tab'){const f=[...$('ask').querySelectorAll('button')],i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus()}});
 
-const boot=d=>{stats=store('duel-stats')||{};const x=d&&d.U?d:store('duel-game');try{if(x?.U){U={...U,...x.U};if(x.G&&x.G.v===2){G=x.G;news=x.news||[];step=x.step;if(step==='over')return finish();show('play');return begin()}}}catch{G=null}setup()};
+const boot=d=>{stats=store('duel-stats')||{};const x=d&&d.U?d:store('duel-game');try{if(x?.U){U={...U,...x.U};if(x.G&&x.G.v===3){G=x.G;news=x.news||[];step=x.step;if(step==='over')return finish();show('play');return begin()}}}catch{G=null}setup()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>saved?JSON.parse(saved):{});if(hot?.ready)hot.ready(boot);else boot(hot?.data);
 }
 </script></body></html>

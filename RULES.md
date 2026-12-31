@@ -7,26 +7,33 @@ Get a Place, a Witness and Evidence on the table. Alibis go face down: the inves
 You may play over your own face-down alibi of the same type.
 
 ## The investigator
-Catch 2 lies, or hold out until dawn, after turn 9.
+Connect a Place, a Witness and Evidence to the crime. When all three are connected, they must survive the suspect's next turn. Then the investigator makes the arrest.
 
-## Suspect deck (25 cards)
+- A Clue connects its type. So does catching a lie of that type.
+- Proving an alibi real cuts off that type: the connection is lost, and no Clue of that type can be played while the proven alibi is on the table.
+
+The investigator also wins by catching 2 lies, or by holding out until dawn, after turn 9.
+
+## Suspect deck (28 cards)
 | Card | Count | Effect |
 |---|---|---|
 | Real alibi | 7 | Holds up when checked, then stays face up as proven |
-| Fake alibi | 9 | If checked, it's thrown out and counts as a lie |
-| Sleight of Hand | 2 | The investigator loses a random card |
+| Fake alibi | 9 | If checked, it's thrown out, counts as a lie, and connects its type |
+| Sleight of Hand | 3 | The investigator loses a random card, or a Clue from the case |
 | The Lawyer | 3 | The next Check or Raid fails |
 | The Fixer | 2 | One face-down alibi can't be checked or thrown out |
 | Cold Feet | 2 | Take back one of your face-down alibis, then play another card. It can't take back a fixed one |
+| Evade | 2 | The next Eyewitness, Interrogate or Shakedown fails |
 
-## Investigator deck (29 cards)
+## Investigator deck (31 cards)
 | Card | Count | Effect |
 |---|---|---|
-| Check | 12 | Turn over one face-down alibi |
-| Eyewitness | 5 | Look at one in secret |
+| Check | 10 | Turn over one face-down alibi |
+| Eyewitness | 4 | Look at one in secret |
 | Interrogate | 3 | See 2 random cards from the suspect's hand |
 | Shakedown | 3 | The suspect loses a random card |
-| Buried Evidence | 4 | Throw out a proven alibi |
+| Buried Evidence | 3 | Throw out a proven alibi |
+| Clue | 6 | 2 each of Place, Witness and Evidence. Connects its type to the crime |
 | Raid | 2 | Check every face-down alibi at once |
 
 ## Suspects
@@ -34,8 +41,8 @@ Catch 2 lies, or hold out until dawn, after turn 9.
 |---|---|---|
 | The Lonely Man | Interrogate and Shakedown never work on him. | Nobody will take his case, so there is 1 fewer Lawyer in the deck. |
 | The Businessman | Starts with a Lawyer already hired. | Has 3 fewer real alibis in the deck. |
-| The Charmer | The first lie you're caught in doesn't count. | Can hold only 4 cards. |
-| The Retired Thief | Sleight of Hand takes 2 cards. | Has a record, so dawn comes 1 turn sooner. |
+| The Charmer | The first lie you're caught in doesn't count or connect. | Can hold only 4 cards. |
+| The Retired Thief | Sleight of Hand takes 2 cards. A stolen Clue counts as one. | Has a record, so dawn comes 1 turn sooner. |
 | The Amnesiac | Throwing in your hand draws 6 cards, not 4. | Interrogate shows the whole hand. |
 | The Schemer | After replacing an alibi, play another card. | Has 1 fewer real alibi in the deck. |
 
