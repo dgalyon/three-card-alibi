@@ -14,8 +14,8 @@ const FILMS=[
 ['Les Diaboliques','pool','The school pool','Nicole','The dry-cleaned suit'],
 ['Charade','stamp','Paris stamp market','The man with too many names','Rare stamps']];
 const TYPES=['Place','Witness','Evidence'];
-const LIES=2,DAWN=9,START=4,DRAW=2,REAL=7,FAKE=10,MAXHAND=6;
-const SDECK={sleight:3,lawyer:3,fixer:2},CDECK={check:12,peek:5,lean:3,shake:3,bury:4,raid:2};
+const LIES=2,DAWN=9,START=4,DRAW=2,REAL=7,FAKE=9,MAXHAND=6;
+const SDECK={sleight:2,lawyer:3,fixer:2,feet:2},CDECK={check:12,peek:5,lean:3,shake:3,bury:4,raid:2};
 const SUSPECTS={
 lonely:['The Lonely Man','Interrogate and Shakedown never work on him.','Nobody will take his case, so there is 1 fewer Lawyer in the deck.'],
 business:['The Businessman','Starts with a Lawyer already hired.','Has 3 fewer real alibis in the deck.'],
@@ -49,7 +49,7 @@ const down=G=>[0,1,2].filter(t=>G.s.table[t]&&!G.s.table[t].up);
 const full=G=>G.s.table.every(Boolean);
 const targets=(G,k)=>k==='bury'?[0,1,2].filter(t=>{const x=G.s.table[t];return x&&!x.lock&&(x.up||G.c.ch==='insure')}):k==='peek'?down(G).filter(t=>!G.s.table[t].peek):down(G).filter(t=>!G.s.table[t].lock);
 const canPlay=(G,c)=>alibi(c)?!(G.s.table[c.t]&&(G.s.table[c.t].up||G.s.table[c.t].lock)):c.k==='sleight'?G.c.hand.length>0:c.k==='lawyer'?!G.s.lawyer:
- ['check','peek','bury','fixer','raid'].includes(c.k)?targets(G,c.k).length>0:G.s.hand.length>0&&G.s.ch!=='lonely';
+ ['check','peek','bury','fixer','raid','feet'].includes(c.k)?targets(G,c.k).length>0:G.s.hand.length>0&&G.s.ch!=='lonely';
 const checkOne=(G,t,r)=>{const x=G.s.table[t],p=G.c;if(x.c.k==='fake'){G.s.table[t]=null;(r.fakes=r.fakes||[]).push(x.c);if(G.s.pass){G.s.pass=false;r.charmed=true}else G.s.lies++}
  else{x.up=true;(r.reals=r.reals||[]).push(x.c);if(p.ch==='clean')r.drew=[...(r.drew||[]),...draw(G,'c',2)];if(p.ch==='dirty')r.lost=[...(r.lost||[]),...lose(p,1)]}};
 // Play card u. at = the alibi (by type) it targets. Returns what happened; r.again means play another card.
@@ -58,6 +58,7 @@ const play=(G,w,u,at)=>{const p=G[w],c=drop(p,u),r={k:c.k,c,at};
  if(c.k==='sleight')r.took=lose(G.c,p.ch==='thief'?2:1);
  if(c.k==='lawyer')p.lawyer=true;
  if(c.k==='fixer')G.s.table[at].lock=true;
+ if(c.k==='feet'){r.gone=G.s.table[at].c;G.s.table[at]=null;p.hand.push(r.gone);r.again=true}
  if(c.k==='check'||c.k==='raid'){if(G.s.lawyer){G.s.lawyer=false;r.blocked=true}else for(const t of c.k==='raid'?targets(G,'raid'):[at])checkOne(G,t,r)}
  if(c.k==='peek'){const x=G.s.table[at];x.peek=true;r.saw=x.c;r.again=p.ch==='eye'}
  if(c.k==='lean'){const all=G.c.ch==='reporter'||G.s.ch==='amnesia';r.hand=shuffle([...G.s.hand]).slice(0,all?99:2);r.again=p.ch==='reporter'}
@@ -74,6 +75,7 @@ const botS=G=>{const s=G.s,ok=s.hand.filter(c=>canPlay(G,c)),k=n=>ok.find(c=>c.k
  const real=ok.filter(c=>c.k==='real'),fake=ok.filter(c=>c.k==='fake'&&!T[c.t]),fresh=real.filter(c=>!T[c.t]),fix=real.filter(c=>liar.includes(c.t));
  if(liar.length&&k('fixer')&&Math.random()<.85)return{u:k('fixer').u,at:by(liar,t=>T[t].peek?1:0)};
  const known=fix.find(c=>T[c.t].peek);if(known)return{u:known.u};
+ const seen=liar.find(t=>T[t].peek);if(seen!==undefined&&k('feet'))return{u:k('feet').u,at:seen};
  if(liar.length&&k('lawyer')&&Math.random()<(open.length?.5:.9))return{u:k('lawyer').u};
  if(fresh.length)return{u:fresh[rnd(fresh.length)].u};
  if(fix.length&&Math.random()<.7)return{u:fix[0].u};

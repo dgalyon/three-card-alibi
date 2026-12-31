@@ -13,10 +13,11 @@ Catch 2 lies, or hold out until dawn, after turn 9.
 | Card | Count | Effect |
 |---|---|---|
 | Real alibi | 7 | Holds up when checked, then stays face up as proven |
-| Fake alibi | 10 | If checked, it's thrown out and counts as a lie |
-| Sleight of Hand | 3 | The investigator loses a random card |
+| Fake alibi | 9 | If checked, it's thrown out and counts as a lie |
+| Sleight of Hand | 2 | The investigator loses a random card |
 | The Lawyer | 3 | The next Check or Raid fails |
 | The Fixer | 2 | One face-down alibi can't be checked or thrown out |
+| Cold Feet | 2 | Take back one of your face-down alibis, then play another card. It can't take back a fixed one |
 
 ## Investigator deck (29 cards)
 | Card | Count | Effect |

@@ -78,6 +78,7 @@ const $=i=>document.getElementById(i),K='#15110f',P='#f6eddb',R='#e5431c',Y='#f3
 const fig=c=>`<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMax meet" aria-hidden="true" style="--c1:${COL[c][0]}"><g fill="${K}">${FIG[c][0].match(/<path.*?\/>/g).map((x,i)=>COL[c][2].includes(i)?x.replace('<path',`<path fill="${COL[c][1]}"`):x).join('')}</g><g fill="${P}">${FIG[c][1]}</g><g fill="${K}">${FIG[c][2]||''}</g></svg>`;
 const HUE=[Y,'#6eb0de','#93c47d'],WILD={
 fixer:['The Fixer','One face-down alibi can\'t be checked or thrown out.','#f2a0ae'],
+feet:['Cold Feet','Take back one of your face-down alibis, then play another card.','#7fc9c0'],
 sleight:['Sleight of Hand','Your rival loses a random card.','#cdb8ee'],
 lawyer:['The Lawyer','The next Check or Raid against you fails.','#f6eddb'],
 check:['Check','Turn over a face-down alibi. If it\'s a fake, you\'ve caught a lie.',Y],
@@ -143,7 +144,7 @@ function pick(c){sel=c.u;aim=null;const ok=canPlay(G,c),cancel=['Back',choose];
  const why=isA(c)?`Your ${TYPES[c.t]} is already ${G.s.table[c.t]?.up?'proven':'fixed'}, so you don't need this one.`:c.k==='lawyer'?'You already have a Lawyer.':c.k==='lean'||c.k==='shake'?(G.s.ch==='lonely'?'It never works on The Lonely Man.':'The suspect has no cards.'):c.k==='sleight'?'Your rival has no cards.':c.k==='bury'?'Nothing has been proven yet.':G.s.table.some(x=>x&&x.lock&&!x.up)?'The only face-down alibi has been fixed.':'There\'s nothing face down to use it on.';
  if(!ok){table();say([`<b>${title(c)}</b>`,isA(c)?'':WILD[c.k][1],why].filter(Boolean),big(c));return acts(cancel)}
  if(isA(c)){const o=G.s.table[c.t];table();say([c.k==='real'?'A real alibi. It holds up if they check it.':'A fake. If they check it, that\'s a lie.',o?`It replaces ${title(o.c)}, ${o.c.k==='fake'?'a fake':'which is real'}.`:'Your rival will only see the type.'],big(c));return acts([`Play it face down`,()=>go(c.u)],cancel)}
- if(['fixer','check','peek','bury'].includes(c.k)){aim={k:c.k,list:targets(G,c.k)};table();say([WILD[c.k][1],'Tap an alibi on the table.'],big(c));return acts(cancel)}
+ if(['fixer','feet','check','peek','bury'].includes(c.k)){aim={k:c.k,list:targets(G,c.k)};table();say([WILD[c.k][1],'Tap an alibi on the table.'],big(c));return acts(cancel)}
  table();say(WILD[c.k][1],big(c));acts([`Play ${title(c)}`,()=>go(c.u)],cancel)}
 $('slots').onclick=e=>{const b=e.target.closest('button');if(!b||!aim)return;const i=+b.dataset.i;if(!aim.list.includes(i))return;
  go(sel,i)};
@@ -152,6 +153,7 @@ const list=a=>{const x=a.map(c=>`<b>${title(c)}</b>`);return x.length>2?x.slice(
 function told(r,w){const n=name(w),t=r.c&&isA(r.c)?TYPES[r.c.t]:'',slot=r.at!==undefined?`${w==='s'?'the':'your'} ${TYPES[r.at]}`:'';
  switch(r.k){case'real':case'fake':{const a=t==='Evidence'?'':'a ';return r.old?[[`Your new ${t} goes face down.`,back],[`${n} replaced the <b>${t}</b> with another face-down card.`,back]]:[[`Your ${t} goes face down.`,back],[`${n} played ${a}<b>${t}</b> face down.`,back]]}
  case'fixer':return[[`${TYPES[r.at]} is fixed. Nobody can touch it now.`,big(r.c)],[`${n} called <b>The Fixer</b>. The ${TYPES[r.at]} can't be checked or thrown out.`,big(r.c)]];
+ case'feet':return[[`You take back ${list([r.gone])}. ${r.gone.k==='fake'?'It\'s a fake':'It\'s real'}.`,big(r.gone)],[`${n} got <b>Cold Feet</b> and took back the ${TYPES[r.at]}. Was it a lie?`,big(r.c)]];
  case'sleight':return[[`${name('c')} lost ${list(r.took)}.`,r.took.map(big).join('')],[`${n} used <b>Sleight of Hand</b>. You lost ${list(r.took)}.`,r.took.map(big).join('')]];
  case'lawyer':return[['Your lawyer is on the way. The next Check fails.',big(r.c)],[`${n} hired <b>The Lawyer</b>. Your next Check will fail.`,big(r.c)]];
  case'check':case'raid':{const what=r.k==='raid'?'raided everything face down':`checked ${slot}`;if(r.blocked)return[['The Lawyer steps in. It fails, and the Lawyer is gone.',big(r.c)],[`${n} ${what}, but your Lawyer stopped it.`,big(r.c)]];
